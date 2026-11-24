@@ -1517,6 +1517,43 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
 
     <div class="stats-grid" id="files-stats" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:24px;"></div>
 
+    <!-- ═══ إدارة التصنيفات التعليمية (المكتبة): منهج ← فصل دراسي ← صف ← مادة ← فصل/وحدة ═══ -->
+    <style>
+      .lib-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+      .lib-tab{padding:9px 16px;border:1.5px solid var(--gray-mid);background:var(--white);border-radius:50px;font-family:'Cairo',sans-serif;font-size:.84rem;font-weight:800;color:var(--gray);cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+      .lib-tab:hover{border-color:var(--blue);color:var(--blue)}
+      .lib-tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+      .lib-cnt{background:rgba(0,0,0,.08);border-radius:50px;padding:1px 8px;font-size:.72rem}
+      .lib-tab.on .lib-cnt{background:rgba(255,255,255,.25)}
+      .lib-chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+      .lib-chain-item label{display:block;font-size:.74rem;font-weight:800;color:var(--gray);margin-bottom:4px}
+      .lib-chain-item select{width:100%;padding:9px 11px;border:1.5px solid var(--gray-mid);border-radius:9px;font-family:'Cairo',sans-serif;font-size:.84rem;background:var(--white);color:var(--dark)}
+      .lib-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+      .lib-head b{font-size:.92rem;color:var(--dark)}
+      .lib-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--gray-mid);border-radius:12px;margin-bottom:8px;background:var(--white)}
+      .lib-row.hid{background:#fffbea}
+      .lib-mv{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+      .lib-mv button{width:26px;height:22px;border:1px solid var(--gray-mid);background:var(--gray-light);border-radius:6px;cursor:pointer;font-size:.65rem;color:var(--dark)}
+      .lib-mv button:hover:not(:disabled){background:var(--blue-light);border-color:var(--blue);color:var(--blue)}
+      .lib-mv button:disabled{opacity:.35;cursor:not-allowed}
+      .lib-main{flex:1;min-width:0}
+      .lib-name{font-size:.93rem;font-weight:900;color:var(--dark);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .lib-meta{font-size:.76rem;color:var(--gray);margin-top:3px}
+      .lib-badge-hid{font-size:.68rem;background:#FEF9C3;color:#854D0E;padding:2px 8px;border-radius:50px;font-weight:700}
+      .lib-act{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+      .lib-vis{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.78rem;font-weight:700;color:var(--gray)}
+      .lib-vis input{accent-color:var(--green);cursor:pointer}
+      @media(max-width:640px){.lib-row{flex-wrap:wrap}.lib-act{width:100%;justify-content:flex-start}}
+    </style>
+    <div class="section-card" style="margin-bottom:20px;">
+      <div class="section-head">
+        <h3>🗂️ إدارة التصنيفات التعليمية</h3>
+      </div>
+      <div style="padding:16px;" id="lib-mgr-body">
+        <div class="skel" style="height:60px;border-radius:10px;"></div>
+      </div>
+    </div>
+
     <!-- إعدادات الصفحة العامة -->
     <div class="section-card" style="margin-bottom:20px;">
       <div class="section-head">
@@ -1751,41 +1788,17 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
     <div class="fg"><label>العنوان *</label><input type="text" id="file-title-inp" placeholder="اسم الملف / المذكرة"></div>
     <div class="fg"><label>ملاحظات (اختياري)</label><textarea id="file-note" rows="2" style="width:100%;padding:10px;border:1.5px solid var(--gray-mid);border-radius:10px;font-family:Cairo,sans-serif;font-size:.88rem;resize:vertical;" placeholder="وصف مختصر عن الملف..."></textarea></div>
 
+    <div style="font-size:.82rem;font-weight:900;color:var(--blue);margin:6px 0 10px;">🗂️ التصنيف في المكتبة التعليمية</div>
     <div class="fg-row">
-      <div class="fg"><label>المنهج</label>
-        <select id="file-curriculum" style="width:100%;padding:10px;border:1.5px solid var(--gray-mid);border-radius:10px;font-family:Cairo,sans-serif;">
-          <option value="">— بدون تحديد —</option>
-          <option>المنهج السعودي</option>
-          <option>المنهج الإماراتي</option>
-          <option>المنهج القطري</option>
-          <option>المنهج الكويتي</option>
-          <option>المنهج العماني</option>
-          <option>المنهج المصري</option>
-          <option>مناهج أخرى</option>
-        </select>
-      </div>
-      <div class="fg"><label>الصف</label>
-        <select id="file-grade" style="width:100%;padding:10px;border:1.5px solid var(--gray-mid);border-radius:10px;font-family:Cairo,sans-serif;">
-          <option value="">— بدون تحديد —</option>
-        </select>
-      </div>
+      <div class="fg"><label>المنهج *</label><select id="file-lib-cur" onchange="libFileCascade(1)"></select></div>
+      <div class="fg"><label>الفصل الدراسي *</label><select id="file-lib-term" onchange="libFileCascade(2)"></select></div>
     </div>
-
     <div class="fg-row">
-      <div class="fg"><label>الترم</label>
-        <select id="file-term" style="width:100%;padding:10px;border:1.5px solid var(--gray-mid);border-radius:10px;font-family:Cairo,sans-serif;">
-          <option value="">— بدون تحديد —</option>
-          <option>الترم الأول</option>
-          <option>الترم الثاني</option>
-          <option>الترم الثالث</option>
-        </select>
-      </div>
-      <div class="fg"><label>المادة</label>
-        <input type="text" id="file-subject" list="file-subject-list" placeholder="اكتب اسم المادة...">
-        <datalist id="file-subject-list"></datalist>
-      </div>
+      <div class="fg"><label>الصف *</label><select id="file-lib-grade" onchange="libFileCascade(3)"></select></div>
+      <div class="fg"><label>المادة *</label><select id="file-lib-subject" onchange="libFileCascade(4)"></select></div>
     </div>
-
+    <div class="fg"><label>الفصل / الوحدة *</label><select id="file-lib-unit"></select></div>
+    <div id="file-lib-hint" style="display:none;font-size:.8rem;background:#FFFBEA;color:#854D0E;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.7;"></div>
     <div class="fg-row">
       <div class="fg"><label>ترتيب العرض</label><input type="number" id="file-sort" placeholder="1" min="1"></div>
       <div class="fg" style="display:flex;align-items:flex-end;">
@@ -1800,6 +1813,36 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
     <div class="mdl-btns" style="margin-top:16px;">
       <button class="mdl-cancel" onclick="closeMdl('mdl-file')">إلغاء</button>
       <button class="mdl-confirm mc-save" onclick="filesSave()">💾 حفظ الملف</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIBRARY TAXONOMY MODAL -->
+<div class="mdl" id="mdl-lib">
+  <div class="mdl-box" style="max-width:480px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div class="mdl-title" style="margin-bottom:0;" id="mdl-lib-title">إضافة</div>
+      <button onclick="closeMdl('mdl-lib')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--gray)">✕</button>
+    </div>
+    <div id="mdl-lib-parent" style="font-size:.8rem;color:var(--gray);margin-bottom:12px;line-height:1.7;"></div>
+    <div class="fg">
+      <label id="lib-name-label">الاسم *</label>
+      <textarea id="lib-name" rows="3" placeholder="الاسم"></textarea>
+      <div id="lib-name-hint" style="font-size:.74rem;color:var(--gray);"></div>
+    </div>
+    <div class="fg" id="lib-icon-wrap" style="display:none;"><label>أيقونة (إيموجي اختياري)</label><input type="text" id="lib-icon" maxlength="4" placeholder="مثال: 🇸🇦 أو 🔢"></div>
+    <div class="fg" id="lib-stage-wrap" style="display:none;"><label>المرحلة (اختياري)</label>
+      <select id="lib-stage">
+        <option value="">— بدون تحديد —</option>
+        <option value="primary">المرحلة الابتدائية</option>
+        <option value="middle">المرحلة المتوسطة</option>
+        <option value="secondary">المرحلة الثانوية</option>
+      </select>
+    </div>
+    <div id="lib-mdl-msg" style="margin-top:6px;"></div>
+    <div class="mdl-btns" style="margin-top:16px;">
+      <button class="mdl-cancel" onclick="closeMdl('mdl-lib')">إلغاء</button>
+      <button class="mdl-confirm mc-save" onclick="libSave()">💾 حفظ</button>
     </div>
   </div>
 </div>
@@ -7941,6 +7984,7 @@ async function filesLoad() {
     filesRender();
     fpsLoad();
     filesLoadStatsVisibility();
+    libLoad();
   } catch(e) {
     list.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
   }
@@ -7995,11 +8039,6 @@ function filesFillFilterOptions() {
   curVals.forEach(v => curSel.appendChild(new Option(v, v)));
   gradeVals.forEach(v => gradeSel.appendChild(new Option(v, v)));
   termVals.forEach(v => termSel.appendChild(new Option(v, v)));
-
-  // تحديث datalist المواد داخل المودال
-  const subjList = document.getElementById('file-subject-list');
-  const subjVals = Array.from(new Set(_filesList.map(f => f.subject_name).filter(Boolean)));
-  subjList.innerHTML = subjVals.map(v => `<option value="${v.replace(/"/g,'')}">`).join('');
 }
 
 function fmtFileSize(bytes) {
@@ -8040,6 +8079,7 @@ function filesRender() {
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
           <span style="font-size:.95rem;font-weight:900;color:var(--dark);">${f.title}</span>
           ${f.is_visible===false ? '<span style="font-size:.7rem;background:#FEF9C3;color:#854D0E;padding:3px 8px;border-radius:50px;font-weight:700;">مخفي</span>' : ''}
+          ${!f.unit_id ? '<span style="font-size:.7rem;background:#FEE2E2;color:#991B1B;padding:3px 8px;border-radius:50px;font-weight:700;" title="غير ظاهر في المكتبة حتى يتم تصنيفه">غير مصنّف</span>' : ''}
         </div>
         ${f.note ? `<div style="font-size:.82rem;color:var(--gray);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:500px;">${f.note}</div>` : ''}
         <div style="display:flex;gap:12px;font-size:.75rem;color:var(--gray);flex-wrap:wrap;">
@@ -8072,10 +8112,8 @@ function filesOpenAdd() {
   document.getElementById('file-url').value = '';
   document.getElementById('file-title-inp').value = '';
   document.getElementById('file-note').value = '';
-  document.getElementById('file-curriculum').value = '';
-  document.getElementById('file-grade').value = '';
-  document.getElementById('file-term').value = '';
-  document.getElementById('file-subject').value = '';
+  libFilePrefill(null);
+  const _hintA = document.getElementById('file-lib-hint'); _hintA.style.display = 'none'; _hintA.textContent = '';
   document.getElementById('file-sort').value = (_filesList.length + 1).toString();
   document.getElementById('file-visible').checked = true;
   document.getElementById('file-drop-label').textContent = '📎 اضغط لاختيار ملف (PDF, Word, صورة...)';
@@ -8094,10 +8132,12 @@ function filesOpenEdit(id) {
   document.getElementById('file-url').value = f.url || '';
   document.getElementById('file-title-inp').value = f.title || '';
   document.getElementById('file-note').value = f.note || '';
-  document.getElementById('file-curriculum').value = f.curriculum || '';
-  document.getElementById('file-grade').value = f.grade_name || '';
-  document.getElementById('file-term').value = f.term || '';
-  document.getElementById('file-subject').value = f.subject_name || '';
+  libFilePrefill(f.unit_id || null);
+  const _hintE = document.getElementById('file-lib-hint');
+  if (!f.unit_id) {
+    _hintE.style.display = 'block';
+    _hintE.textContent = '⚠️ هذا الملف غير مصنّف في المكتبة التعليمية، ولن يظهر في التصفح حتى تختار له المنهج والفصل الدراسي والصف والمادة والفصل/الوحدة.' + ((f.curriculum || f.grade_name || f.term || f.subject_name) ? ' (البيانات القديمة: ' + [f.curriculum, f.term, f.grade_name, f.subject_name].filter(Boolean).join(' / ') + ')' : '');
+  } else { _hintE.style.display = 'none'; _hintE.textContent = ''; }
   document.getElementById('file-sort').value = f.sort_order || '';
   document.getElementById('file-visible').checked = f.is_visible !== false;
   document.getElementById('file-drop-label').textContent = f.file_name ? ('📎 ' + f.file_name + ' — اضغط لاستبدال الملف') : '📎 اضغط لاختيار ملف';
@@ -8119,6 +8159,9 @@ async function filesSave() {
   const title = document.getElementById('file-title-inp').value.trim();
   if (!title) { msg.innerHTML = '<div class="msg-err">❌ أدخل عنوان الملف</div>'; return; }
   if (!id && !_pickedFile) { msg.innerHTML = '<div class="msg-err">❌ اختر ملفًا للرفع</div>'; return; }
+  const unitId = document.getElementById('file-lib-unit').value || null;
+  const _existing = id ? _filesList.find(x => x.id == id) : null;
+  if (!unitId && (!_existing || _existing.unit_id)) { msg.innerHTML = '<div class="msg-err">❌ اختر التصنيف كاملًا: المنهج ← الفصل الدراسي ← الصف ← المادة ← الفصل/الوحدة</div>'; return; }
 
   msg.innerHTML = '<div style="color:var(--blue);font-size:.85rem;">⏳ جاري الحفظ...</div>';
 
@@ -8149,10 +8192,6 @@ async function filesSave() {
     const payload = {
       title,
       note:         document.getElementById('file-note').value.trim() || null,
-      curriculum:   document.getElementById('file-curriculum').value || null,
-      grade_name:   document.getElementById('file-grade').value || null,
-      term:         document.getElementById('file-term').value || null,
-      subject_name: document.getElementById('file-subject').value.trim() || null,
       sort_order:   parseInt(document.getElementById('file-sort').value) || (_filesList.length + 1),
       is_visible:   document.getElementById('file-visible').checked,
       storage_path: storagePath,
@@ -8160,6 +8199,7 @@ async function filesSave() {
       updated_at:   new Date().toISOString(),
     };
     if (fileName) { payload.file_name = fileName; payload.file_size = fileSize; }
+    if (unitId) payload.unit_id = unitId; // الأعمدة النصية القديمة بتتملّى تلقائيًا من قاعدة البيانات
 
     let error;
     if (id) {
@@ -8239,6 +8279,306 @@ async function fpsSave() {
   } catch(e) {
     msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
   }
+}
+
+// ════════════════════════════════════════════════════
+//  LIBRARY TAXONOMY — إدارة التصنيفات التعليمية
+//  منهج ← فصل دراسي ← صف ← مادة ← فصل/وحدة ← ملفات
+// ════════════════════════════════════════════════════
+const LIB_LEVELS = [
+  { key:'curricula', table:'lib_curricula', label:'منهج',        plural:'المناهج',          fk:null,            ico:'📘', hasIcon:true },
+  { key:'terms',     table:'lib_terms',     label:'فصل دراسي',   plural:'الفصول الدراسية',  fk:'curriculum_id', ico:'🗓️' },
+  { key:'grades',    table:'lib_grades',    label:'صف',          plural:'الصفوف',           fk:'term_id',       ico:'🎓', hasStage:true },
+  { key:'subjects',  table:'lib_subjects',  label:'مادة',        plural:'المواد',           fk:'grade_id',      ico:'📚', hasIcon:true },
+  { key:'units',     table:'lib_units',     label:'فصل / وحدة',  plural:'الفصول والوحدات',  fk:'subject_id',    ico:'📑' }
+];
+const LIB_STAGES = { primary:'المرحلة الابتدائية', middle:'المرحلة المتوسطة', secondary:'المرحلة الثانوية' };
+let _lib = { curricula:[], terms:[], grades:[], subjects:[], units:[] };
+let _libTab = 'curricula';
+let _libSel = { curricula:'', terms:'', grades:'', subjects:'' };
+let _libEdit = null;
+
+function libEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function libIdx(key) { return LIB_LEVELS.findIndex(l => l.key === key); }
+function libByOrder(a, b) {
+  return ((a.sort_order || 0) - (b.sort_order || 0)) || String(a.created_at || '').localeCompare(String(b.created_at || ''));
+}
+function libChildren(levelKey, parentId) {
+  const L = LIB_LEVELS[libIdx(levelKey)];
+  return _lib[levelKey].filter(x => !L.fk || x[L.fk] === parentId).sort(libByOrder);
+}
+function libFileCount(unitId) { return _filesList.filter(f => f.unit_id === unitId).length; }
+function libFind(levelKey, id) { return _lib[levelKey].find(x => x.id === id); }
+
+async function libLoad() {
+  const body = document.getElementById('lib-mgr-body');
+  try {
+    const results = await Promise.all(LIB_LEVELS.map(l =>
+      sb.from(l.table).select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })
+    ));
+    results.forEach(r => { if (r.error) throw r.error; });
+    LIB_LEVELS.forEach((l, i) => { _lib[l.key] = results[i].data || []; });
+    // تأكد إن الاختيارات الحالية لسه موجودة (ممكن تكون اتحذفت)
+    for (let i = 0; i < LIB_LEVELS.length - 1; i++) {
+      const k = LIB_LEVELS[i].key;
+      if (_libSel[k] && !libFind(k, _libSel[k])) {
+        for (let j = i; j < LIB_LEVELS.length - 1; j++) _libSel[LIB_LEVELS[j].key] = '';
+        break;
+      }
+    }
+    libRender();
+  } catch (e) {
+    if (body) body.innerHTML = `<div class="msg-err">❌ تعذّر تحميل التصنيفات: ${libEsc(e.message)}</div>`;
+  }
+}
+
+function libTab(key) { _libTab = key; libRender(); }
+
+function libSelect(levelKey, val) {
+  const i = libIdx(levelKey);
+  _libSel[levelKey] = val;
+  for (let j = i + 1; j < LIB_LEVELS.length - 1; j++) _libSel[LIB_LEVELS[j].key] = '';
+  libRender();
+}
+
+function libRender() {
+  const body = document.getElementById('lib-mgr-body');
+  if (!body) return;
+  const idx = libIdx(_libTab);
+  const L = LIB_LEVELS[idx];
+
+  const tabs = LIB_LEVELS.map(l =>
+    `<button type="button" class="lib-tab ${l.key === _libTab ? 'on' : ''}" onclick="libTab('${l.key}')">${l.ico} ${l.plural} <span class="lib-cnt">${_lib[l.key].length}</span></button>`
+  ).join('');
+
+  let chain = '';
+  for (let j = 0; j < idx; j++) {
+    const lj = LIB_LEVELS[j];
+    const pid = j === 0 ? null : _libSel[LIB_LEVELS[j - 1].key];
+    const opts = (j === 0 || pid) ? libChildren(lj.key, pid) : [];
+    chain += `<div class="lib-chain-item"><label>${lj.label}</label><select onchange="libSelect('${lj.key}',this.value)"><option value="">— اختر ${lj.label} —</option>${
+      opts.map(o => `<option value="${o.id}" ${_libSel[lj.key] === o.id ? 'selected' : ''}>${libEsc(o.name)}${o.is_visible === false ? ' (مخفي)' : ''}</option>`).join('')
+    }</select></div>`;
+  }
+
+  const parentId = idx === 0 ? null : _libSel[LIB_LEVELS[idx - 1].key];
+  const needParent = idx > 0 && !parentId;
+  let listHtml;
+  if (needParent) {
+    listHtml = `<div class="empty-box"><div class="ei">👆</div><div class="et">اختر ${LIB_LEVELS[idx - 1].label} أولًا</div><div class="ed">عشان تشوف أو تضيف ${L.plural} التابعة له</div></div>`;
+  } else {
+    const items = libChildren(L.key, parentId);
+    if (!items.length) {
+      listHtml = `<div class="empty-box"><div class="ei">📭</div><div class="et">لا توجد ${L.plural} بعد</div><div class="ed">اضغط "إضافة" لإضافة أول عنصر</div></div>`;
+    } else {
+      const next = LIB_LEVELS[idx + 1];
+      listHtml = items.map((it, i) => {
+        let meta = next
+          ? `${next.ico} ${_lib[next.key].filter(x => x[next.fk] === it.id).length} ${next.plural}`
+          : `📄 ${libFileCount(it.id)} ملف`;
+        if (L.hasStage && it.stage) meta += ` · ${LIB_STAGES[it.stage] || ''}`;
+        return `
+        <div class="lib-row ${it.is_visible === false ? 'hid' : ''}">
+          <div class="lib-mv">
+            <button type="button" ${i === 0 ? 'disabled' : ''} onclick="libMove('${it.id}',-1)" title="أعلى">▲</button>
+            <button type="button" ${i === items.length - 1 ? 'disabled' : ''} onclick="libMove('${it.id}',1)" title="أسفل">▼</button>
+          </div>
+          <div class="lib-main">
+            <div class="lib-name">${it.icon ? libEsc(it.icon) + ' ' : ''}${libEsc(it.name)}${it.is_visible === false ? ' <span class="lib-badge-hid">مخفي</span>' : ''}</div>
+            <div class="lib-meta">${meta}</div>
+          </div>
+          <div class="lib-act">
+            <label class="lib-vis"><input type="checkbox" ${it.is_visible !== false ? 'checked' : ''} onchange="libToggle('${it.id}',this)"> ظاهر</label>
+            <button type="button" class="btn-ed" onclick="libOpenEdit('${it.id}')">✏️ تعديل</button>
+            <button type="button" class="btn-rm" onclick="libDelete('${it.id}')">🗑️</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  body.innerHTML = `
+    <div class="lib-tabs">${tabs}</div>
+    ${chain ? `<div class="lib-chain">${chain}</div>` : ''}
+    <div class="lib-head">
+      <b>${L.ico} ${L.plural}</b>
+      <button type="button" class="btn-primary" ${needParent ? 'disabled' : ''} onclick="libOpenAdd()">➕ إضافة ${L.label}</button>
+    </div>
+    ${listHtml}`;
+}
+
+function libParentPath() {
+  const idx = libIdx(_libTab);
+  const parts = [];
+  for (let j = 0; j < idx; j++) {
+    const k = LIB_LEVELS[j].key;
+    const it = libFind(k, _libSel[k]);
+    if (it) parts.push(it.name);
+  }
+  return parts.join(' ◂ ');
+}
+
+function libFormSetup(L, isEdit) {
+  document.getElementById('lib-icon-wrap').style.display = L.hasIcon ? '' : 'none';
+  document.getElementById('lib-stage-wrap').style.display = L.hasStage ? '' : 'none';
+  const nameEl = document.getElementById('lib-name');
+  nameEl.rows = isEdit ? 1 : 4;
+  document.getElementById('lib-name-label').textContent = 'اسم ال' + L.label + ' *';
+  document.getElementById('lib-name-hint').textContent = isEdit ? '' : 'لإضافة عدة عناصر مرة واحدة اكتب كل اسم في سطر مستقل.';
+  document.getElementById('lib-mdl-msg').innerHTML = '';
+}
+
+function libOpenAdd() {
+  const idx = libIdx(_libTab);
+  const L = LIB_LEVELS[idx];
+  if (idx > 0 && !_libSel[LIB_LEVELS[idx - 1].key]) { toast('اختر ' + LIB_LEVELS[idx - 1].label + ' أولًا', 'err'); return; }
+  _libEdit = { level: L.key, id: null };
+  document.getElementById('mdl-lib-title').textContent = '➕ إضافة ' + L.label;
+  document.getElementById('mdl-lib-parent').textContent = libParentPath() ? 'داخل: ' + libParentPath() : '';
+  libFormSetup(L, false);
+  document.getElementById('lib-name').value = '';
+  document.getElementById('lib-icon').value = '';
+  document.getElementById('lib-stage').value = '';
+  openMdl('mdl-lib');
+}
+
+function libOpenEdit(id) {
+  const L = LIB_LEVELS[libIdx(_libTab)];
+  const it = libFind(L.key, id);
+  if (!it) return;
+  _libEdit = { level: L.key, id };
+  document.getElementById('mdl-lib-title').textContent = '✏️ تعديل ' + L.label;
+  document.getElementById('mdl-lib-parent').textContent = libParentPath() ? 'داخل: ' + libParentPath() : '';
+  libFormSetup(L, true);
+  document.getElementById('lib-name').value = it.name || '';
+  document.getElementById('lib-icon').value = it.icon || '';
+  document.getElementById('lib-stage').value = it.stage || '';
+  openMdl('mdl-lib');
+}
+
+function libErrMsg(e) {
+  if (e && e.code === '23505') return 'الاسم مكرر داخل نفس المكان، اختر اسمًا مختلفًا.';
+  if (e && e.code === '23503') return 'لا يمكن الحذف لأن العنصر يحتوي على محتوى (عناصر فرعية أو ملفات). انقل المحتوى أو أخفِ العنصر بدلًا من حذفه.';
+  if (e && (e.code === '42501' || /row-level security/i.test(e.message || ''))) return 'ليس لديك صلاحية لهذه العملية (مطلوب حساب أدمن).';
+  return (e && e.message) || 'حدث خطأ غير متوقع';
+}
+
+async function libSave() {
+  const msg = document.getElementById('lib-mdl-msg');
+  if (!_libEdit) return;
+  const idx = libIdx(_libEdit.level);
+  const L = LIB_LEVELS[idx];
+  const raw = document.getElementById('lib-name').value;
+  const icon = document.getElementById('lib-icon').value.trim() || null;
+  const stage = document.getElementById('lib-stage').value || null;
+  msg.innerHTML = '<div style="color:var(--blue);font-size:.85rem;">⏳ جاري الحفظ...</div>';
+  try {
+    if (_libEdit.id) {
+      const name = raw.split('\n').map(s => s.trim()).filter(Boolean)[0];
+      if (!name) { msg.innerHTML = '<div class="msg-err">❌ أدخل الاسم</div>'; return; }
+      const payload = { name };
+      if (L.hasIcon) payload.icon = icon;
+      if (L.hasStage) payload.stage = stage;
+      const { error } = await sb.from(L.table).update(payload).eq('id', _libEdit.id);
+      if (error) throw error;
+      closeMdl('mdl-lib');
+      toast('✅ تم حفظ التعديل');
+      filesLoad(); // يعيد تحميل الملفات + التصنيفات (الأسماء بتتزامن تلقائيًا في الملفات)
+    } else {
+      const names = Array.from(new Set(raw.split('\n').map(s => s.trim()).filter(Boolean)));
+      if (!names.length) { msg.innerHTML = '<div class="msg-err">❌ أدخل الاسم</div>'; return; }
+      const parentId = idx === 0 ? null : _libSel[LIB_LEVELS[idx - 1].key];
+      if (idx > 0 && !parentId) { msg.innerHTML = '<div class="msg-err">❌ اختر العنصر الأعلى أولًا</div>'; return; }
+      const siblings = libChildren(L.key, parentId);
+      const base = siblings.reduce((m, x) => Math.max(m, x.sort_order || 0), 0);
+      const rows = names.map((n, i) => {
+        const r = { name: n, sort_order: base + i + 1 };
+        if (L.fk) r[L.fk] = parentId;
+        if (L.hasIcon && icon) r.icon = icon;
+        if (L.hasStage && stage) r.stage = stage;
+        return r;
+      });
+      const { error } = await sb.from(L.table).insert(rows);
+      if (error) throw error;
+      closeMdl('mdl-lib');
+      toast(rows.length > 1 ? `✅ تمت إضافة ${rows.length} عناصر` : '✅ تمت الإضافة');
+      libLoad();
+    }
+  } catch (e) {
+    msg.innerHTML = `<div class="msg-err">❌ ${libEsc(libErrMsg(e))}</div>`;
+  }
+}
+
+async function libToggle(id, chk) {
+  const L = LIB_LEVELS[libIdx(_libTab)];
+  try {
+    const { error } = await sb.from(L.table).update({ is_visible: chk.checked }).eq('id', id);
+    if (error) throw error;
+    toast(chk.checked ? '✅ أصبح ظاهرًا' : '🚫 تم إخفاؤه');
+    libLoad();
+  } catch (e) { toast('❌ ' + libErrMsg(e), 'err'); chk.checked = !chk.checked; }
+}
+
+async function libMove(id, dir) {
+  const idx = libIdx(_libTab);
+  const L = LIB_LEVELS[idx];
+  const parentId = idx === 0 ? null : _libSel[LIB_LEVELS[idx - 1].key];
+  const items = libChildren(L.key, parentId);
+  const ids = items.map(x => x.id);
+  const i = ids.indexOf(id), j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  const changes = ids.map((cid, k) => ({ id: cid, so: k + 1 }))
+    .filter(c => (items.find(x => x.id === c.id).sort_order || 0) !== c.so);
+  try {
+    const res = await Promise.all(changes.map(c => sb.from(L.table).update({ sort_order: c.so }).eq('id', c.id)));
+    const bad = res.find(r => r.error);
+    if (bad) throw bad.error;
+    libLoad();
+  } catch (e) { toast('❌ ' + libErrMsg(e), 'err'); }
+}
+
+async function libDelete(id) {
+  const L = LIB_LEVELS[libIdx(_libTab)];
+  const it = libFind(L.key, id);
+  if (!it) return;
+  if (!confirm(`هل تريد حذف ${L.label}:\n"${it.name}"؟`)) return;
+  try {
+    const { error } = await sb.from(L.table).delete().eq('id', id);
+    if (error) throw error;
+    toast('🗑️ تم الحذف');
+    libLoad();
+  } catch (e) { toast('❌ ' + libErrMsg(e), 'err'); }
+}
+
+// ── قوائم التصنيف المترابطة داخل مودال إضافة/تعديل الملف ──
+// startIdx: من أي قائمة نعيد التعبئة (0 = الكل)، pre: اختيارات جاهزة { curricula, terms, grades, subjects, units }
+const LIB_FILE_SEL = ['file-lib-cur', 'file-lib-term', 'file-lib-grade', 'file-lib-subject', 'file-lib-unit'];
+const LIB_FILE_PH  = ['— اختر المنهج —', '— اختر الفصل الدراسي —', '— اختر الصف —', '— اختر المادة —', '— اختر الفصل / الوحدة —'];
+
+function libFileCascade(startIdx, pre) {
+  pre = pre || {};
+  for (let k = startIdx; k < LIB_FILE_SEL.length; k++) {
+    const key = LIB_LEVELS[k].key;
+    const parent = k === 0 ? null : document.getElementById(LIB_FILE_SEL[k - 1]).value;
+    const items = k === 0 ? libChildren(key, null) : (parent ? libChildren(key, parent) : []);
+    const sel = document.getElementById(LIB_FILE_SEL[k]);
+    const wanted = pre[key] || '';
+    sel.innerHTML = `<option value="">${LIB_FILE_PH[k]}</option>` + items.map(o =>
+      `<option value="${o.id}" ${o.id === wanted ? 'selected' : ''}>${libEsc(o.name)}${o.is_visible === false ? ' (مخفي)' : ''}</option>`
+    ).join('');
+  }
+}
+
+function libFilePrefill(unitId) {
+  const u = unitId ? libFind('units', unitId) : null;
+  const s = u && libFind('subjects', u.subject_id);
+  const g = s && libFind('grades', s.grade_id);
+  const t = g && libFind('terms', g.term_id);
+  const c = t && libFind('curricula', t.curriculum_id);
+  libFileCascade(0, c ? { curricula: c.id, terms: t.id, grades: g.id, subjects: s.id, units: u.id } : {});
 }
 
 // ════════════════════════════════════════════════════

@@ -13,8 +13,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 
 <title>ملفاتي | أكاديمية سليم</title>
-<meta name="description" content="تصفح وحمّل ملفات ومذكرات أكاديمية سليم مجانًا، وفلتر حسب المنهج والصف والترم والمادة.">
-<link rel="canonical" href="https://www.selimacademy.com/files.html">
+<meta name="description" content="المكتبة التعليمية لأكاديمية سليم: تصفح وحمّل الملفات والمذكرات مجانًا حسب المنهج والفصل الدراسي والصف والمادة.">
+<link rel="canonical" id="canonicalLink" href="https://www.selimacademy.com/files.html">
 
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0a0e1a">
@@ -298,6 +298,28 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
   .preview-toolbar { gap:12px; order:3; flex-basis:100%; }
   .preview-title { font-size:.85rem; max-width:120px; }
 }
+
+/* ═══ المكتبة التعليمية: التصفح الهرمي ═══ */
+.lvl-chip { display:inline-block; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); padding:5px 18px; border-radius:50px; font-size:.82rem; font-weight:800; margin-bottom:12px; }
+.lib-bar { background:#fff; border-radius:14px; box-shadow:0 10px 30px rgba(17,25,40,.07); padding:12px 18px; margin-bottom:22px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.lib-crumbs { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:.86rem; font-weight:700; min-width:0; }
+.lib-crumbs a { color:var(--blue); text-decoration:none; }
+.lib-crumbs a:hover { text-decoration:underline; }
+.lib-crumbs .sep { color:var(--gray); opacity:.6; }
+.lib-crumbs .cur { color:var(--dark); font-weight:900; }
+.lib-back { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; background:var(--blue-light); color:var(--blue); border-radius:50px; font-size:.82rem; font-weight:800; text-decoration:none; border:1px solid transparent; transition:all .2s; }
+.lib-back:hover { background:var(--blue); color:#fff; }
+.lib-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:18px; }
+.lib-card { background:#fff; border:1px solid var(--gray-mid); border-radius:18px; padding:24px 18px 18px; text-decoration:none; color:var(--dark); display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; transition:all .25s; }
+.lib-card:hover { transform:translateY(-5px); box-shadow:0 18px 38px rgba(17,25,40,.12); border-color:var(--blue); }
+.lib-ico { width:68px; height:68px; border-radius:18px; background:var(--blue-light); display:flex; align-items:center; justify-content:center; font-size:2rem; }
+.lib-name { font-size:1.05rem; font-weight:900; line-height:1.5; }
+.lib-meta { font-size:.78rem; color:var(--gray); font-weight:700; }
+.lib-go { margin-top:4px; font-size:.82rem; font-weight:800; color:var(--blue); }
+.lib-stage { grid-column:1/-1; font-size:1rem; font-weight:900; color:var(--blue); margin:10px 0 -4px; display:flex; align-items:center; gap:10px; }
+.lib-stage::after { content:''; flex:1; height:1px; background:var(--gray-mid); }
+.file-tag.ftype { background:#ECFDF5; color:#047857; border-color:transparent; }
+@media (max-width:640px) { .lib-grid { grid-template-columns:repeat(2,1fr); gap:12px; } .lib-card { padding:18px 10px 14px; } .lib-ico { width:56px; height:56px; font-size:1.7rem; } .lib-name { font-size:.95rem; } .files-hero h1 { font-size:1.6rem; } }
 </style>
 </head>
 <body>
@@ -355,51 +377,34 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
 
 <!-- ═══ Hero ═══ -->
 <section class="files-hero">
+  <div class="lvl-chip" id="lvlChip">المكتبة التعليمية</div>
   <h1 id="filesPageTitle">📂 ملفاتي</h1>
-  <p id="filesPageSubtitle">تصفح وحمّل الملفات والمذكرات المتاحة مجانًا — فلتر حسب المنهج والصف والترم والمادة عشان توصل لملفك بسرعة.</p>
+  <p id="filesPageSubtitle">تصفح وحمّل الملفات والمذكرات المتاحة مجانًا</p>
 </section>
 
 <!-- ═══ Content ═══ -->
 <div class="files-wrap">
 
-  <div class="files-toolbar">
-    <div class="files-search">
-      <input type="text" id="fileSearch" placeholder="ابحث باسم الملف...">
+  <div class="lib-bar">
+    <nav class="lib-crumbs" id="libCrumbs" aria-label="مسار التصفح"></nav>
+    <a class="lib-back" id="libBack" href="files.html" data-nav style="display:none;">↩ رجوع للمستوى السابق</a>
+  </div>
+
+  <div class="files-toolbar" id="searchBar" style="padding:14px 20px;">
+    <div class="files-search" style="margin-bottom:0;">
+      <input type="text" id="fileSearch" placeholder="ابحث باسم الملف في كل المكتبة...">
       <span class="icn">🔍</span>
-    </div>
-    <div class="filters-grid">
-      <div class="filter-item">
-        <label>المنهج</label>
-        <select id="filterCurriculum"><option value="">كل المناهج</option></select>
-      </div>
-      <div class="filter-item">
-        <label>الصف</label>
-        <select id="filterGrade"><option value="">كل الصفوف</option></select>
-      </div>
-      <div class="filter-item">
-        <label>الترم</label>
-        <select id="filterTerm"><option value="">كل الترمات</option></select>
-      </div>
-      <div class="filter-item">
-        <label>المادة</label>
-        <select id="filterSubject"><option value="">كل المواد</option></select>
-      </div>
-    </div>
-    <div class="filters-clear">
-      <button onclick="clearFilters()">مسح الفلاتر ✕</button>
     </div>
   </div>
 
-  <div class="files-meta">
-    <span id="filesCount">جاري التحميل...</span>
+  <div id="libGrid" class="lib-grid"></div>
+
+  <div class="files-meta" id="filesMeta" style="display:none;">
+    <span id="filesCount"></span>
   </div>
 
   <div id="filesGrid" class="files-grid"></div>
-  <div id="filesEmpty" class="files-empty" style="display:none;">
-    <div class="emo">📭</div>
-    <h3>مفيش ملفات مطابقة</h3>
-    <p>جرّب تغيّر الفلاتر أو كلمة البحث</p>
-  </div>
+  <div id="filesEmpty" class="files-empty" style="display:none;"></div>
 </div>
 
 <!-- ═══ Preview Modal ═══ -->
@@ -538,10 +543,21 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
   });
 
   // ══════════════════════════════════════════════
-  // ملفاتي — منطق الفلترة والبحث
+  // المكتبة التعليمية — تصفح هرمي بروابط مستقلة
+  // منهج ← فصل دراسي ← صف ← مادة ← فصل/وحدة ← ملفات
+  // كل مستوى له رابط خاص: files.html?c=… | ?t=… | ?g=… | ?s=… | ?u=…
   // ══════════════════════════════════════════════
-  var allFiles = [];
+  var allFiles = [];          // الملفات المعروضة حاليًا (ملفات وحدة أو نتائج بحث)
   var statsVisible = false;
+  var pageOrderPref = 'sort';
+  var homeTitle = '📂 ملفاتي';
+  var homeSub = 'تصفح وحمّل الملفات والمذكرات المتاحة مجانًا';
+  var libTree = null, libIndex = {}, libTotals = {};
+  var renderToken = 0;
+  var searchPool = null;
+  var FILE_COLS = 'id,title,url,file_name,file_size,note,grade_name,subject_name,curriculum,term,unit_id,sort_order,created_at,views_count,downloads_count';
+
+  function byId(id) { return document.getElementById(id); }
 
   function esc(s) {
     return (s || '').toString().replace(/[&<>"']/g, function(c) {
@@ -556,57 +572,154 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
     return (kb / 1024).toFixed(1) + ' MB';
   }
 
-  // قوائم ثابتة للمنهج والصف والترم
-  var CURRICULUM_OPTIONS = [
-    'المنهج السعودي',
-    'المنهج الإماراتي',
-    'المنهج القطري',
-    'المنهج الكويتي',
-    'المنهج العماني',
-    'المنهج المصري',
-    'مناهج أخرى'
-  ];
-  var GRADE_NUMS = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
-  var GRADE_OPTIONS = GRADE_NUMS.map(function(n){ return 'الصف ' + n; });
-  var TERM_OPTIONS = ['الترم الأول', 'الترم الثاني', 'الترم الثالث'];
+  // تعريف المستويات
+  var LV = {
+    c: { coll:'curricula', fk:null,            label:'المنهج الدراسي',   prompt:'اختر الفصل الدراسي',    kids:'t' },
+    t: { coll:'terms',     fk:'curriculum_id', label:'الفصل الدراسي',    prompt:'اختر الصف الدراسي',     kids:'g' },
+    g: { coll:'grades',    fk:'term_id',       label:'الصف الدراسي',     prompt:'اختر المادة الدراسية',  kids:'s' },
+    s: { coll:'subjects',  fk:'grade_id',      label:'المادة الدراسية',  prompt:'اختر الفصل أو الوحدة',  kids:'u' },
+    u: { coll:'units',     fk:'subject_id',    label:'الفصل / الوحدة',   prompt:'الملفات التعليمية المتاحة', kids:null }
+  };
+  var STAGES = [['primary','المرحلة الابتدائية'],['middle','المرحلة المتوسطة'],['secondary','المرحلة الثانوية']];
 
-  // قائمة أساسية للمواد + أي مادة جديدة تُضاف تلقائيًا من بيانات الملفات الفعلية
-  var BASE_SUBJECTS = ['اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'الفيزياء', 'الكيمياء', 'الأحياء', 'الدراسات الاجتماعية', 'التربية الدينية'];
-
-  function uniqueSorted(arr) {
-    return Array.from(new Set(arr.filter(Boolean))).sort(function(a,b){ return a.localeCompare('ar'); });
+  function subjectIcon(n) {
+    n = n || '';
+    if (/رياض/.test(n)) return '🔢';
+    if (/فيزياء/.test(n)) return '⚛️';
+    if (/كيمياء/.test(n)) return '🧪';
+    if (/علوم|أحياء|احياء/.test(n)) return '🔬';
+    if (/إنجليز|انجليز/.test(n)) return '🔤';
+    if (/عرب/.test(n)) return '📖';
+    if (/إسلام|اسلام|دين|قرآن|قران/.test(n)) return '🕌';
+    if (/دراسات|اجتماع|تاريخ|جغراف|وطني/.test(n)) return '🌍';
+    if (/حاسب|تقنية|رقمي|برمج/.test(n)) return '💻';
+    if (/فن|رسم/.test(n)) return '🎨';
+    return '📚';
+  }
+  function itemIcon(lv, it) {
+    if (lv === 'c') return it.icon || '📘';
+    if (lv === 't') return '🗓️';
+    if (lv === 'g') return it.stage === 'primary' ? '🎒' : (it.stage === 'middle' ? '📓' : '🎓');
+    if (lv === 's') return it.icon || subjectIcon(it.name);
+    return '📑';
   }
 
-  function fillSelect(id, values) {
-    var sel = document.getElementById(id);
-    var current = sel.value;
-    var placeholder = sel.options[0];
-    sel.innerHTML = '';
-    sel.appendChild(placeholder);
-    values.forEach(function(v) {
-      var opt = document.createElement('option');
-      opt.value = v; opt.textContent = v;
-      sel.appendChild(opt);
+  // ── الشجرة ──
+  async function loadTree() {
+    var res = await window._sb.rpc('get_library_tree');
+    if (res.error) throw res.error;
+    libTree = res.data || { curricula:[], terms:[], grades:[], subjects:[], units:[] };
+    libIndex = {}; libTotals = {};
+    ['c','t','g','s','u'].forEach(function(lv) {
+      (libTree[LV[lv].coll] || []).forEach(function(it) {
+        libIndex[it.id] = { lv: lv, it: it, parent: LV[lv].fk ? it[LV[lv].fk] : null };
+      });
     });
-    if (values.indexOf(current) !== -1) sel.value = current;
+    (libTree.units || []).forEach(function(u) {
+      var n = u.file_count || 0, p = u.id;
+      while (p && libIndex[p]) { libTotals[p] = (libTotals[p] || 0) + n; p = libIndex[p].parent; }
+    });
+  }
+  function libKids(lv, id) {
+    var kv = LV[lv].kids;
+    if (!kv) return [];
+    return (libTree[LV[kv].coll] || []).filter(function(x) { return x[LV[kv].fk] === id; });
+  }
+  function libChain(id) {
+    var out = [], n = libIndex[id];
+    while (n) { out.unshift({ lv: n.lv, it: n.it }); n = n.parent ? libIndex[n.parent] : null; }
+    return out;
+  }
+  function urlFor(lv, id) { return lv ? 'files.html?' + lv + '=' + encodeURIComponent(id) : 'files.html'; }
+  function parseRoute() {
+    var p = new URLSearchParams(location.search);
+    var order = ['u','s','g','t','c'];
+    for (var i = 0; i < order.length; i++) {
+      var v = p.get(order[i]);
+      if (v) return { lv: order[i], id: v };
+    }
+    return { lv: null, id: null };
   }
 
-  function populateFilterOptions() {
-    fillSelect('filterCurriculum', CURRICULUM_OPTIONS);
-    fillSelect('filterGrade', GRADE_OPTIONS);
-    fillSelect('filterTerm', TERM_OPTIONS);
-    // المواد: القائمة الأساسية + أي مادة جديدة موجودة فعليًا في الملفات المرفوعة (تُضاف تلقائيًا)
-    var subjectsFromData = allFiles.map(function(f){ return f.subject_name; });
-    var allSubjects = uniqueSorted(BASE_SUBJECTS.concat(subjectsFromData));
-    fillSelect('filterSubject', allSubjects);
+  // ── عناصر الواجهة ──
+  function setHero(chip, title, sub) {
+    byId('lvlChip').textContent = chip;
+    byId('filesPageTitle').textContent = title;
+    byId('filesPageSubtitle').textContent = sub;
+  }
+  function setDocMeta(name, lv, id) {
+    document.title = (name ? name + ' | ' : '') + 'ملفاتي | أكاديمية سليم';
+    var c = byId('canonicalLink');
+    if (c) c.setAttribute('href', 'https://www.selimacademy.com/' + (lv ? 'files.html?' + lv + '=' + encodeURIComponent(id) : 'files.html'));
+  }
+  function setBar(chain, parentHref) {
+    var html = chain.length
+      ? '<a href="files.html" data-nav>🏠 الرئيسية</a>'
+      : '<span class="cur">🏠 الرئيسية</span>';
+    chain.forEach(function(n, i) {
+      var last = i === chain.length - 1;
+      html += '<span class="sep">‹</span>' + (last
+        ? '<span class="cur">' + esc(n.it.name) + '</span>'
+        : '<a href="' + urlFor(n.lv, n.it.id) + '" data-nav>' + esc(n.it.name) + '</a>');
+    });
+    byId('libCrumbs').innerHTML = html;
+    var back = byId('libBack');
+    if (parentHref) { back.setAttribute('href', parentHref); back.style.display = ''; }
+    else back.style.display = 'none';
+  }
+  function showEmpty(emo, title, text, withHome) {
+    var e = byId('filesEmpty');
+    e.innerHTML = '<div class="emo">' + emo + '</div><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
+      (withHome ? '<p style="margin-top:16px;"><a class="lib-back" href="files.html" data-nav>🏠 العودة للصفحة الرئيسية</a></p>' : '');
+    e.style.display = 'block';
+  }
+  function libCard(lv, it) {
+    var total = libTotals[it.id] || 0;
+    return '<a class="lib-card" href="' + urlFor(lv, it.id) + '" data-nav>' +
+      '<div class="lib-ico">' + esc(itemIcon(lv, it)) + '</div>' +
+      '<div class="lib-name">' + esc(it.name) + '</div>' +
+      '<div class="lib-meta">📄 ' + total + ' ملف</div>' +
+      '<div class="lib-go">فتح ‹</div>' +
+    '</a>';
+  }
+  function libCardsHtml(lv, items) {
+    // الصفوف تتقسّم حسب المرحلة لو أي صف محدد له مرحلة
+    if (lv === 'g' && items.some(function(x) { return x.stage; })) {
+      var html = '';
+      STAGES.concat([['', 'صفوف أخرى']]).forEach(function(st) {
+        var grp = items.filter(function(x) { return (x.stage || '') === st[0]; });
+        if (!grp.length) return;
+        html += '<div class="lib-stage">' + st[1] + '</div>' + grp.map(function(x) { return libCard(lv, x); }).join('');
+      });
+      return html;
+    }
+    return items.map(function(x) { return libCard(lv, x); }).join('');
+  }
+  function resetFilesArea() {
+    allFiles = [];
+    byId('filesGrid').innerHTML = '';
+    byId('filesMeta').style.display = 'none';
+    byId('filesEmpty').style.display = 'none';
   }
 
-  function fileCard(f) {
+  // ── الملفات ──
+  var FILE_TYPES = { pdf:'PDF', doc:'Word', docx:'Word', xls:'Excel', xlsx:'Excel', ppt:'PowerPoint', pptx:'PowerPoint',
+                     jpg:'صورة', jpeg:'صورة', png:'صورة', webp:'صورة', gif:'صورة', zip:'ZIP', rar:'RAR', txt:'نص', mp3:'صوت', mp4:'فيديو' };
+  function fileTypeLabel(f) {
+    var m = (f.file_name || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+    return m ? (FILE_TYPES[m[1]] || m[1].toUpperCase()) : '';
+  }
+
+  function fileCard(f, showPath) {
     var tags = [];
-    if (f.curriculum) tags.push('<span class="file-tag curriculum">📘 ' + esc(f.curriculum) + '</span>');
-    if (f.grade_name) tags.push('<span class="file-tag">🎓 ' + esc(f.grade_name) + '</span>');
-    if (f.term) tags.push('<span class="file-tag term">🗓️ ' + esc(f.term) + '</span>');
-    if (f.subject_name) tags.push('<span class="file-tag">📚 ' + esc(f.subject_name) + '</span>');
+    var ft = fileTypeLabel(f);
+    if (ft) tags.push('<span class="file-tag ftype">📎 ' + esc(ft) + '</span>');
+    if (showPath) {
+      if (f.curriculum) tags.push('<span class="file-tag curriculum">📘 ' + esc(f.curriculum) + '</span>');
+      if (f.grade_name) tags.push('<span class="file-tag">🎓 ' + esc(f.grade_name) + '</span>');
+      if (f.term) tags.push('<span class="file-tag term">🗓️ ' + esc(f.term) + '</span>');
+      if (f.subject_name) tags.push('<span class="file-tag">📚 ' + esc(f.subject_name) + '</span>');
+    }
 
     return '' +
     '<div class="file-card">' +
@@ -633,49 +746,8 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
     '</div>';
   }
 
-  function renderFiles() {
-    var q = document.getElementById('fileSearch').value.trim().toLowerCase();
-    var curriculum = document.getElementById('filterCurriculum').value;
-    var grade = document.getElementById('filterGrade').value;
-    var term = document.getElementById('filterTerm').value;
-    var subject = document.getElementById('filterSubject').value;
-
-    var filtered = allFiles.filter(function(f) {
-      if (curriculum && f.curriculum !== curriculum) return false;
-      if (grade && f.grade_name !== grade) return false;
-      if (term && f.term !== term) return false;
-      if (subject && f.subject_name !== subject) return false;
-      if (q && !((f.title || '').toLowerCase().indexOf(q) !== -1 || (f.note || '').toLowerCase().indexOf(q) !== -1)) return false;
-      return true;
-    });
-
-    var grid = document.getElementById('filesGrid');
-    var empty = document.getElementById('filesEmpty');
-    var countEl = document.getElementById('filesCount');
-
-    countEl.textContent = filtered.length + ' ملف متاح';
-
-    if (!filtered.length) {
-      grid.innerHTML = '';
-      empty.style.display = 'block';
-      return;
-    }
-    empty.style.display = 'none';
-    grid.innerHTML = filtered.map(fileCard).join('');
-    setupThumbObservers();
-  }
-
-  function clearFilters() {
-    document.getElementById('fileSearch').value = '';
-    document.getElementById('filterCurriculum').value = '';
-    document.getElementById('filterGrade').value = '';
-    document.getElementById('filterTerm').value = '';
-    document.getElementById('filterSubject').value = '';
-    renderFiles();
-  }
-
   function showSkeleton() {
-    var grid = document.getElementById('filesGrid');
+    var grid = byId('filesGrid');
     var html = '';
     for (var i=0; i<6; i++) {
       html += '<div class="skeleton-card">' +
@@ -688,44 +760,158 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
     grid.innerHTML = html;
   }
 
-  var pageOrderPref = 'sort';
+  function orderQuery(q) {
+    return (pageOrderPref === 'newest')
+      ? q.order('created_at', { ascending: false })
+      : q.order('sort_order', { ascending: true }).order('created_at', { ascending: false });
+  }
 
-  async function loadFiles() {
+  async function loadUnitFiles(unitId, token) {
     showSkeleton();
-    document.getElementById('filesCount').textContent = 'جاري التحميل...';
+    byId('filesMeta').style.display = '';
+    byId('filesCount').textContent = 'جاري التحميل...';
     try {
-      var q = window._sb
-        .from('site_files')
-        .select('id,title,url,file_name,file_size,note,grade_name,subject_name,curriculum,term,sort_order,created_at,views_count,downloads_count')
-        .eq('is_visible', true);
-
-      q = (pageOrderPref === 'newest')
-        ? q.order('created_at', { ascending: false })
-        : q.order('sort_order', { ascending: true }).order('created_at', { ascending: false });
-
-      var { data, error } = await q;
-
-      if (error) throw error;
-      allFiles = data || [];
-      populateFilterOptions();
-      renderFiles();
+      var q = window._sb.from('site_files').select(FILE_COLS).eq('is_visible', true).eq('unit_id', unitId);
+      var res = await orderQuery(q);
+      if (token !== renderToken) return;
+      if (res.error) throw res.error;
+      allFiles = res.data || [];
+      if (!allFiles.length) {
+        byId('filesGrid').innerHTML = '';
+        byId('filesCount').textContent = '';
+        showEmpty('📭', 'لا توجد ملفات في هذا القسم حاليًا', 'سيتم إضافة الملفات قريبًا بإذن الله', false);
+        return;
+      }
+      byId('filesCount').textContent = allFiles.length + ' ملف متاح';
+      byId('filesGrid').innerHTML = allFiles.map(function(f) { return fileCard(f, false); }).join('');
+      setupThumbObservers();
     } catch (err) {
+      if (token !== renderToken) return;
       console.error('خطأ في تحميل الملفات:', err);
-      document.getElementById('filesGrid').innerHTML = '';
-      document.getElementById('filesCount').textContent = '';
-      var empty = document.getElementById('filesEmpty');
-      empty.style.display = 'block';
-      empty.querySelector('h3').textContent = 'حصل خطأ أثناء تحميل الملفات';
-      empty.querySelector('p').textContent = 'حاول تحدّث الصفحة تاني بعد شوية';
+      byId('filesGrid').innerHTML = '';
+      byId('filesCount').textContent = '';
+      showEmpty('⚠️', 'حصل خطأ أثناء تحميل الملفات', 'حاول تحدّث الصفحة تاني بعد شوية', false);
     }
   }
 
+  // ── البحث (الصفحة الرئيسية فقط) ──
+  var searchTimer = null;
+  function onSearchInput() { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 200); }
+  async function runSearch() {
+    if (parseRoute().lv) return;
+    var q = byId('fileSearch').value.trim().toLowerCase();
+    var libGrid = byId('libGrid');
+    if (!q) { libGrid.style.display = ''; resetFilesArea(); return; }
+    libGrid.style.display = 'none';
+    var token = renderToken;
+    if (!searchPool) {
+      showSkeleton();
+      byId('filesMeta').style.display = '';
+      byId('filesCount').textContent = 'جاري البحث...';
+      try {
+        var res = await orderQuery(window._sb.from('site_files').select(FILE_COLS).eq('is_visible', true));
+        if (res.error) throw res.error;
+        searchPool = res.data || [];
+      } catch (e) {
+        byId('filesGrid').innerHTML = '';
+        byId('filesCount').textContent = '';
+        showEmpty('⚠️', 'تعذّر البحث الآن', 'حاول مرة أخرى بعد شوية', false);
+        return;
+      }
+    }
+    if (token !== renderToken || byId('fileSearch').value.trim().toLowerCase() !== q) return;
+    var found = searchPool.filter(function(f) {
+      return (f.title || '').toLowerCase().indexOf(q) !== -1 || (f.note || '').toLowerCase().indexOf(q) !== -1;
+    });
+    allFiles = found;
+    byId('filesEmpty').style.display = 'none';
+    byId('filesMeta').style.display = '';
+    byId('filesCount').textContent = found.length + ' نتيجة';
+    if (!found.length) { byId('filesGrid').innerHTML = ''; showEmpty('🔍', 'مفيش ملفات مطابقة', 'جرّب كلمة بحث مختلفة', false); return; }
+    byId('filesGrid').innerHTML = found.map(function(f) { return fileCard(f, true); }).join('');
+    setupThumbObservers();
+  }
+
+  // ── الراوتر ──
+  async function renderRoute() {
+    var token = ++renderToken;
+    var libGrid = byId('libGrid');
+    libGrid.style.display = '';
+    resetFilesArea();
+    var r = parseRoute();
+    byId('searchBar').style.display = r.lv ? 'none' : '';
+    if (r.lv) byId('fileSearch').value = '';
+
+    if (!libTree) {
+      libGrid.innerHTML = '<div class="skeleton-card"><div class="skel" style="height:60px;"></div></div>'.repeat(4);
+      try { await loadTree(); }
+      catch (e) {
+        console.error('خطأ في تحميل المكتبة:', e);
+        if (token !== renderToken) return;
+        libGrid.innerHTML = '';
+        setHero('المكتبة التعليمية', homeTitle, homeSub);
+        setBar([], null);
+        showEmpty('⚠️', 'حصل خطأ أثناء تحميل المكتبة', 'حاول تحدّث الصفحة تاني بعد شوية', false);
+        return;
+      }
+      if (token !== renderToken) return;
+    }
+
+    // الصفحة الرئيسية — المناهج المتاحة
+    if (!r.lv) {
+      setDocMeta('', null, null);
+      setHero('المكتبة التعليمية', homeTitle, homeSub);
+      setBar([], null);
+      var cs = libTree.curricula || [];
+      if (!cs.length) { libGrid.innerHTML = ''; showEmpty('📭', 'لا يوجد محتوى متاح حاليًا', 'سيتم إضافة المناهج والملفات قريبًا بإذن الله', false); return; }
+      libGrid.innerHTML = cs.map(function(x) { return libCard('c', x); }).join('');
+      return;
+    }
+
+    // مستوى غير موجود أو غير متاح
+    var node = libIndex[r.id];
+    if (!node || node.lv !== r.lv) {
+      setDocMeta('', null, null);
+      setHero('المكتبة التعليمية', 'هذا القسم غير متاح', 'ربما تم إخفاؤه أو أن الرابط غير صحيح');
+      setBar([], null);
+      libGrid.innerHTML = '';
+      showEmpty('🔎', 'لم نجد هذه الصفحة', 'تأكد من الرابط أو ارجع للصفحة الرئيسية للمكتبة', true);
+      return;
+    }
+
+    var chain = libChain(r.id);
+    var parent = chain.length > 1 ? chain[chain.length - 2] : null;
+    var parentHref = parent ? urlFor(parent.lv, parent.it.id) : 'files.html';
+    setDocMeta(node.it.name, r.lv, r.id);
+    setHero(LV[r.lv].label, itemIcon(r.lv, node.it) + ' ' + node.it.name, LV[r.lv].prompt);
+    setBar(chain, parentHref);
+
+    if (r.lv === 'u') { libGrid.innerHTML = ''; loadUnitFiles(r.id, token); return; }
+
+    var kids = libKids(r.lv, r.id);
+    if (!kids.length) { libGrid.innerHTML = ''; showEmpty('📭', 'لا يوجد محتوى متاح هنا حاليًا', 'سيتم إضافة المحتوى قريبًا بإذن الله', true); return; }
+    libGrid.innerHTML = libCardsHtml(LV[r.lv].kids, kids);
+  }
+
+  // التنقل بدون إعادة تحميل (والروابط تفضل روابط حقيقية قابلة للنسخ والفتح في أي متصفح)
+  document.addEventListener('click', function(e) {
+    var a = e.target.closest ? e.target.closest('a[data-nav]') : null;
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    history.pushState({}, '', a.getAttribute('href'));
+    renderRoute();
+    window.scrollTo({ top: 0 });
+  });
+  window.addEventListener('popstate', renderRoute);
+  byId('fileSearch').addEventListener('input', onSearchInput);
+
+  // ── إعدادات الصفحة (من لوحة الإدارة) ──
   async function loadPageSettings() {
     try {
       var { data } = await window._sb.from('site_settings').select('value').eq('id', 'files_page').single();
       var v = (data && data.value) || {};
-      if (v.title) document.getElementById('filesPageTitle').textContent = v.title;
-      if (v.subtitle) document.getElementById('filesPageSubtitle').textContent = v.subtitle;
+      if (v.title) homeTitle = v.title;
+      if (v.subtitle) homeSub = v.subtitle;
       if (v.order) pageOrderPref = v.order;
     } catch (e) { /* الإعدادات الافتراضية تكفي */ }
   }
@@ -736,12 +922,6 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
       statsVisible = !!(data && data.value && data.value.visible);
     } catch (e) { statsVisible = false; }
   }
-
-  document.getElementById('fileSearch').addEventListener('input', renderFiles);
-  document.getElementById('filterCurriculum').addEventListener('change', renderFiles);
-  document.getElementById('filterGrade').addEventListener('change', renderFiles);
-  document.getElementById('filterTerm').addEventListener('change', renderFiles);
-  document.getElementById('filterSubject').addEventListener('change', renderFiles);
 
   // ══════════════════════════════════════════════
   // معاينة الملفات (PDF.js) + التحميل الفوري
@@ -1136,7 +1316,7 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
 
   (async function init() {
     await Promise.all([loadPageSettings(), loadStatsVisibility()]);
-    loadFiles();
+    renderRoute();
   })();
 </script>
 
