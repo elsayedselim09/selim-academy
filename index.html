@@ -1439,6 +1439,14 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 #categories .stage-sub { color:rgba(255,255,255,0.74); }
 #categories .stage-tag { background:rgba(26,86,219,0.2); color:#60a5fa; }
 #categories .stage-icon { background:rgba(26,86,219,0.15); }
+/* ── ui-icons ── */
+.stage-icon .uic{width:34px;height:34px;stroke-width:1.7}
+#categories .stage-card:nth-child(1) .stage-icon{color:#60A5FA}
+#categories .stage-card:nth-child(2) .stage-icon{color:#34D399}
+#categories .stage-card:nth-child(3) .stage-icon{color:#FBBF24}
+.sb-feature-icon{color:#FBBF24!important}.sb-feature-icon .uic{width:20px;height:20px}
+.cp-info-icon{color:#93C5FD}.cp-info-icon .uic{width:20px;height:20px}
+.nav-links a .uic{opacity:.85}
 #categories .stage-btn { color:#c9a84c; border-color:rgba(201,168,76,0.3); background:rgba(201,168,76,0.06); }
 #categories .stage-btn:hover { background:#c9a84c; color:#050810; border-color:#c9a84c; }
 /* bg glow + grid for categories */
@@ -1558,6 +1566,7 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="/ui-icons.js" defer></script>
 
 <script>
 // ── شريط الإحصائيات الديناميكي ──
@@ -3872,7 +3881,7 @@ function switchSession(s) {
       cont.innerHTML = data.map(function(c) {
         var val = c.link
           ? '<a href="' + _u(c.link) + '" target="_blank">' + _h(c.value) + '</a>'
-          : c.value;
+          : _h(c.value);
         return '<div class="cp-info-card">' +
           '<div class="cp-info-icon">' + _h(c.icon) + '</div>' +
           '<div><div class="cp-info-label">' + _h(c.label) + '</div>' +
