@@ -17,6 +17,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 
 <title>ملفاتي | أكاديمية سليم</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.selimacademy.com/files.html">
+<meta property="og:title" content="ملفات ومذكرات | أكاديمية سليم">
+<meta property="og:description" content="المكتبة التعليمية لأكاديمية سليم: تصفح وحمّل الملفات والمذكرات مجانًا حسب المنهج والفصل الدراسي والصف والمادة.">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="أكاديمية سليم">
+<meta property="og:image" content="https://www.selimacademy.com/icon-512x512.png">
+<meta name="twitter:card" content="summary">
 <meta name="description" content="المكتبة التعليمية لأكاديمية سليم: تصفح وحمّل الملفات والمذكرات مجانًا حسب المنهج والفصل الدراسي والصف والمادة.">
 <link rel="canonical" id="canonicalLink" href="https://www.selimacademy.com/files.html">
 
@@ -1058,7 +1066,7 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
   async function loadPdf(f) {
     try {
       if (!window.pdfjsLib) throw new Error('pdf.js لم يتم تحميله');
-      var loadingTask = pdfjsLib.getDocument({ url: getFetchableUrl(f), rangeChunkSize: 1 << 20 });
+      var loadingTask = pdfjsLib.getDocument({ url: getFetchableUrl(f), rangeChunkSize: 1 << 20, isEvalSupported: false });
       var doc = await loadingTask.promise;
       pv.pdfDoc = doc;
       pv.numPages = doc.numPages;
@@ -1274,7 +1282,7 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
     if (!f) return;
 
     thumbCache[fileId] = 'pending';
-    var loadingTask = pdfjsLib.getDocument({ url: getFetchableUrl(f), rangeChunkSize: 1 << 18 });
+    var loadingTask = pdfjsLib.getDocument({ url: getFetchableUrl(f), rangeChunkSize: 1 << 18, isEvalSupported: false });
     loadingTask.promise
       .then(function (doc) { return doc.getPage(1); })
       .then(function (page) {

@@ -8,6 +8,13 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>أكاديمية سليم | لوحة الإدارة</title>
+<script>
+// ── حماية من XSS: تهريب النصوص قبل وضعها في HTML ──
+function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// نص داخل '...' في onclick="..."
+function _ja(s){return _h(String(s ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,'\\n'));}
+</script>
+<meta name="robots" content="noindex, nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
@@ -2529,19 +2536,19 @@ async function loadNewStudentsWithoutSub() {
       const when = daysAgo === 0 ? 'اليوم' : daysAgo === 1 ? 'أمس' : `منذ ${daysAgo} يوم`;
       return `
       <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)">
-        <div class="u-av" style="flex-shrink:0">${ini(s.full_name)}</div>
+        <div class="u-av" style="flex-shrink:0">${escHtml(ini(s.full_name))}</div>
         <div style="flex:1;min-width:0">
-          <div style="font-weight:700;font-size:.9rem">${s.full_name || '—'}</div>
-          <div style="font-size:.78rem;color:var(--gray)">${s.phone || s.email || '—'} · سجّل ${when}</div>
+          <div style="font-weight:700;font-size:.9rem">${escHtml(s.full_name || '—')}</div>
+          <div style="font-size:.78rem;color:var(--gray)">${escHtml(s.phone || s.email || '—')} · سجّل ${when}</div>
         </div>
         <button class="btn-ed" style="font-size:.78rem;white-space:nowrap"
-          onclick="openStudentMgmt('${s.id}','${(s.full_name||'').replace(/'/g,"\\'")}')">
+          onclick="openStudentMgmt('${s.id}','${_ja(s.full_name||'')}')">
           ➕ إضافة اشتراك
         </button>
       </div>`;
     }).join('');
   } catch(e) {
-    body.innerHTML = `<div class="msg-err" style="margin:12px">❌ ${e.message}</div>`;
+    body.innerHTML = `<div class="msg-err" style="margin:12px">❌ ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -2664,9 +2671,9 @@ function renderOvList() {
   if(!list.length){ el.innerHTML=`<div class="empty-box"><div class="ei">🎉</div><div class="et">لا توجد طلبات معلقة</div></div>`; return; }
   el.innerHTML=`<div class="tbl-wrap"><table class="data-table"><thead><tr><th>الطالب</th><th>الهاتف</th><th>الصف / المادة</th><th>التاريخ</th><th>الإجراء</th></tr></thead><tbody>
   ${list.map(r=>`<tr id="ov-row-${r.id}">
-    <td><div class="u-info"><div class="u-av">${ini(r.student_name||r.profiles?.full_name)}</div><div class="u-name">${r.student_name||r.profiles?.full_name||'—'}</div></div></td>
-    <td style="font-size:.8rem">${r.student_phone||r.profiles?.phone||'—'}</td>
-    <td><span class="badge b-blue">${r.subject||'—'}</span><br><span style="font-size:.72rem;color:var(--gray)">${r.grade||''}</span></td>
+    <td><div class="u-info"><div class="u-av">${escHtml(ini(r.student_name||r.profiles?.full_name))}</div><div class="u-name">${escHtml(r.student_name||r.profiles?.full_name||'—')}</div></div></td>
+    <td style="font-size:.8rem">${escHtml(r.student_phone||r.profiles?.phone||'—')}</td>
+    <td><span class="badge b-blue">${escHtml(r.subject||'—')}</span><br><span style="font-size:.72rem;color:var(--gray)">${r.grade||''}</span></td>
     <td style="font-size:.76rem;color:var(--gray)">${fds(r.created_at)}</td>
     <td><div class="acts"><button class="btn-ok" onclick="openConfirm('${r.id}','approve')">✅ قبول</button><button class="btn-no" onclick="openConfirm('${r.id}','reject')">❌ رفض</button></div></td>
   </tr>`).join('')}</tbody></table></div>`;
@@ -2679,9 +2686,9 @@ function renderOvTeachers() {
   if(!list.length) { el.innerHTML=`<div class="empty-box"><div class="ei">🎉</div><div class="et">لا توجد طلبات معلقة</div></div>`; return; }
   el.innerHTML = list.map(t => `
     <div style="display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--gray-mid)">
-      <div class="u-av" style="background:linear-gradient(135deg,var(--blue),#8B5CF6)">${ini(t.full_name)}</div>
+      <div class="u-av" style="background:linear-gradient(135deg,var(--blue),#8B5CF6)">${escHtml(ini(t.full_name))}</div>
       <div style="flex:1">
-        <div style="font-size:.87rem;font-weight:700">${t.full_name||'—'}</div>
+        <div style="font-size:.87rem;font-weight:700">${escHtml(t.full_name||'—')}</div>
         <div style="font-size:.74rem;color:var(--gray)">${t.specialization||'لا يوجد تخصص'} · ${fds(t.created_at)}</div>
       </div>
       <div style="display:flex;gap:6px">
@@ -2705,8 +2712,8 @@ function renderOvSessions() {
         <div style="font-size:.65rem;color:var(--blue);font-weight:700">${s.start_time||'—'}</div>
       </div>
       <div style="flex:1">
-        <div style="font-size:.87rem;font-weight:700">${s.subject_name||'—'} — ${s.grade_name||'—'}</div>
-        <div style="font-size:.74rem;color:var(--gray)">👨‍🏫 ${teacher?.full_name||'—'}</div>
+        <div style="font-size:.87rem;font-weight:700">${escHtml(s.subject_name||'—')} — ${escHtml(s.grade_name||'—')}</div>
+        <div style="font-size:.74rem;color:var(--gray)">👨‍🏫 ${escHtml(teacher?.full_name||'—')}</div>
       </div>
       ${s.zoom_link ? `<a href="${s.zoom_link}" target="_blank" style="font-size:.8rem;color:var(--blue);font-weight:700;text-decoration:none">🔗 دخول</a>` : ''}
     </div>`;
@@ -2738,10 +2745,10 @@ function renderReqTable() {
   el.innerHTML=`<div class="tbl-wrap"><table class="data-table"><thead><tr><th>#</th><th>الطالب</th><th>الهاتف</th><th>الصف</th><th>المادة</th><th>نوع الحصة</th><th>الأيام</th><th>الحصص المتبقية</th><th>انتهاء الاشتراك</th><th>الحالة</th><th>التاريخ</th><th>الإجراء</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr id="req-row-${r.id}">
     <td style="color:var(--gray);font-size:.78rem">${i+1}</td>
-    <td><div class="u-info"><div class="u-av">${ini(r.student_name||r.profiles?.full_name)}</div><div><div class="u-name">${r.student_name||r.profiles?.full_name||'—'}</div></div></div></td>
-    <td style="font-size:.8rem">${r.student_phone||r.profiles?.phone||'—'}</td>
+    <td><div class="u-info"><div class="u-av">${escHtml(ini(r.student_name||r.profiles?.full_name))}</div><div><div class="u-name">${escHtml(r.student_name||r.profiles?.full_name||'—')}</div></div></div></td>
+    <td style="font-size:.8rem">${escHtml(r.student_phone||r.profiles?.phone||'—')}</td>
     <td style="font-size:.8rem">${r.grade||'—'}</td>
-    <td><span class="badge b-blue">${r.subject||'—'}</span></td>
+    <td><span class="badge b-blue">${escHtml(r.subject||'—')}</span></td>
     <td style="font-size:.78rem;color:var(--gray)">${r.session_type||'—'}</td>
     <td style="font-size:.75rem;color:var(--gray);max-width:160px">${r.days_info||'—'}</td>
     <td style="text-align:center">
@@ -2762,7 +2769,7 @@ function renderReqTable() {
       ?`<div class="acts"><button class="btn-ok" onclick="openConfirm('${r.id}','approve')">✅ قبول</button><button class="btn-no" onclick="openConfirm('${r.id}','reject')">❌ رفض</button></div>`
       :r.status==='approved'
         ? `<div class="acts">
-            ${r.user_id ? `<button class="btn-assign" onclick="openAssignTeacher('${r.id}','${r.user_id}','${(r.subject||'').replace(/'/g,'')}')">👨‍🏫 ${r.assigned_teacher_name||'تعيين معلم'}</button>` : `<span class="badge b-gray" style="font-size:0.7rem">بدون حساب</span>`}
+            ${r.user_id ? `<button class="btn-assign" onclick="openAssignTeacher('${r.id}','${r.user_id}','${_ja(r.subject||'')}')">👨‍🏫 ${r.assigned_teacher_name||'تعيين معلم'}</button>` : `<span class="badge b-gray" style="font-size:0.7rem">بدون حساب</span>`}
             <button class="btn-ed" onclick="openEditSubscription('${r.id}')" title="تعديل الاشتراك">✏️ تعديل</button>
            </div>`
         :`<span class="btn-pr">تمت المعالجة</span>`}</td>
@@ -2884,7 +2891,7 @@ async function loadCourses() {
     if(sCoursesEl) sCoursesEl.textContent = S.teacherSubjects.length;
     renderCoursesGrid();
   } catch(e) {
-    el.innerHTML = `<div class="empty-box" style="grid-column:1/-1"><div class="ei">⚠️</div><div class="et">خطأ: ${e.message}</div></div>`;
+    el.innerHTML = `<div class="empty-box" style="grid-column:1/-1"><div class="ei">⚠️</div><div class="et">خطأ: ${escHtml(e.message)}</div></div>`;
   }
 }
 
@@ -2931,7 +2938,7 @@ function renderCoursesGrid() {
       <div class="subj-card-head" style="margin-top:28px">
         <div class="subj-emoji">${emoji}</div>
         <div>
-          <div class="subj-name">${s.name||s.subject_name||'—'}</div>
+          <div class="subj-name">${escHtml(s.name||s.subject_name||'—')}</div>
           <div class="subj-teacher">👨‍🏫 ${teacher}</div>
         </div>
       </div>
@@ -2959,7 +2966,7 @@ function openSubjectDetail(id) {
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
       <div style="background:var(--blue-light);border-radius:10px;padding:14px">
         <div style="font-size:.72rem;color:var(--gray);margin-bottom:4px">المادة</div>
-        <div style="font-weight:900;font-size:1.1rem">${s.name||s.subject_name||'—'}</div>
+        <div style="font-weight:900;font-size:1.1rem">${escHtml(s.name||s.subject_name||'—')}</div>
       </div>
       <div style="background:var(--green-light);border-radius:10px;padding:14px">
         <div style="font-size:.72rem;color:var(--gray);margin-bottom:4px">المعلم</div>
@@ -2973,7 +2980,7 @@ function openSubjectDetail(id) {
         <button onclick="openAddGradeModalAdmin('${s.id}')" style="padding:5px 12px;background:var(--blue);color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:Cairo,sans-serif;font-size:.75rem;font-weight:700">➕ إضافة صف</button>
       </div>
       ${grades.length
-        ? grades.map(g => `<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--gray-light);border-radius:8px;margin-bottom:6px"><span style="margin-right:auto;font-size:.85rem;font-weight:600;cursor:pointer" onclick="openAdminSubjectMaterials('${s.teacher_id}', '${g.id}', '${(g.name||g.grade_name||'').replace(/'/g,"\\'").trim()}', '${(s.name||s.subject_name||'').replace(/'/g,"\\'").trim()}')">🏫 ${g.name||g.grade_name||'—'}</span><button style="padding:4px 8px;background:var(--blue);color:#fff;border:none;border-radius:4px;cursor:pointer;font-family:Cairo,sans-serif;font-size:0.75rem" onclick="openAdminSubjectMaterials('${s.teacher_id}', '${g.id}', '${(g.name||g.grade_name||'').replace(/'/g,"\\'").trim()}', '${(s.name||s.subject_name||'').replace(/'/g,"\\'").trim()}')">إدارة المحتوى</button><button style="padding:4px 8px;background:var(--gold);color:#fff;border:none;border-radius:4px;cursor:pointer;font-family:Cairo,sans-serif;font-size:0.75rem" onclick="openEditGradeModalAdmin('${s.id}','${g.id}')">✏️</button><button style="padding:4px 8px;background:var(--red);color:#fff;border:none;border-radius:4px;cursor:pointer;font-family:Cairo,sans-serif;font-size:0.75rem" onclick="deleteGradeAdmin('${s.id}','${g.id}','${(g.name||g.grade_name||'').replace(/'/g,"\\'").trim()}')">🗑️</button></div>`).join('')
+        ? grades.map(g => `<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--gray-light);border-radius:8px;margin-bottom:6px"><span style="margin-right:auto;font-size:.85rem;font-weight:600;cursor:pointer" onclick="openAdminSubjectMaterials('${s.teacher_id}', '${g.id}', '${_ja(g.name||g.grade_name||'')}', '${_ja((s.name||s.subject_name||'').trim())}')">🏫 ${escHtml(g.name||g.grade_name||'—')}</span><button style="padding:4px 8px;background:var(--blue);color:#fff;border:none;border-radius:4px;cursor:pointer;font-family:Cairo,sans-serif;font-size:0.75rem" onclick="openAdminSubjectMaterials('${s.teacher_id}', '${g.id}', '${_ja(g.name||g.grade_name||'')}', '${_ja((s.name||s.subject_name||'').trim())}')">إدارة المحتوى</button><button style="padding:4px 8px;background:var(--gold);color:#fff;border:none;border-radius:4px;cursor:pointer;font-family:Cairo,sans-serif;font-size:0.75rem" onclick="openEditGradeModalAdmin('${s.id}','${g.id}')">✏️</button><button style="padding:4px 8px;background:var(--red);color:#fff;border:none;border-radius:4px;cursor:pointer;font-family:Cairo,sans-serif;font-size:0.75rem" onclick="deleteGradeAdmin('${s.id}','${g.id}','${_ja(g.name||g.grade_name||'')}')">🗑️</button></div>`).join('')
         : '<div style="color:var(--gray);font-size:.83rem">لا توجد صفوف مضافة</div>'
       }
     </div>
@@ -3184,7 +3191,7 @@ async function fetchAndRenderAdminMaterials() {
       return `
         <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--gray-light);border-bottom:1px solid var(--gray-mid);border-radius:8px;margin-bottom:8px">
           <div>
-            <div style="font-weight:700;color:var(--dark);font-size:0.9rem">${icon} ${m.title || 'بدون عنوان'}</div>
+            <div style="font-weight:700;color:var(--dark);font-size:0.9rem">${icon} ${escHtml(m.title || 'بدون عنوان')}</div>
             <div style="font-size:0.75rem;color:var(--gray)">${isFile ? 'ملف' : 'فيديو'} · ${new Date(m.created_at).toLocaleDateString()}</div>
           </div>
           <div style="display:flex;gap:6px">
@@ -3196,7 +3203,7 @@ async function fetchAndRenderAdminMaterials() {
       `;
     }).join('');
   } catch(e) {
-    b.innerHTML = `<div class="msg-err">خطأ: ${e.message}</div>`;
+    b.innerHTML = `<div class="msg-err">خطأ: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -3242,7 +3249,7 @@ async function saveEditAdminMaterial() {
     closeEditAdminMaterial();
     await fetchAndRenderAdminMaterials();
   } catch(e) {
-    document.getElementById('edit-admin-mat-msg').innerHTML=`<div class="msg-err">${e.message}</div>`;
+    document.getElementById('edit-admin-mat-msg').innerHTML=`<div class="msg-err">${escHtml(e.message)}</div>`;
   } finally {
     btn.disabled = false; btn.textContent = '💾 حفظ التعديل';
   }
@@ -3307,7 +3314,7 @@ async function loadAdminSessions() {
     renderAdminSessions();
     renderStudentSchedules();
   } catch(e) {
-    el.innerHTML = `<div class="empty-box"><div class="ei">⚠️</div><div class="et">خطأ: ${e.message}</div></div>`;
+    el.innerHTML = `<div class="empty-box"><div class="ei">⚠️</div><div class="et">خطأ: ${escHtml(e.message)}</div></div>`;
   }
 }
 
@@ -3430,15 +3437,15 @@ function renderAdminSessions() {
         <td style="color:var(--gray);font-size:.78rem">${i+1}</td>
         <td>
           <div class="u-info">
-            <div class="u-av" style="background:linear-gradient(135deg,#8B5CF6,#1A56DB)">${ini(teacher?.full_name)}</div>
+            <div class="u-av" style="background:linear-gradient(135deg,#8B5CF6,#1A56DB)">${escHtml(ini(teacher?.full_name))}</div>
             <div>
-              <div class="u-name">${teacher?.full_name||'—'}</div>
+              <div class="u-name">${escHtml(teacher?.full_name||'—')}</div>
               <div class="u-sub">${teacher?.specialization||''}</div>
             </div>
           </div>
         </td>
-        <td><span class="badge b-blue">${s.subject_name||'—'}</span></td>
-        <td style="font-size:.84rem;font-weight:600">${s.grade_name||'—'}</td>
+        <td><span class="badge b-blue">${escHtml(s.subject_name||'—')}</span></td>
+        <td style="font-size:.84rem;font-weight:600">${escHtml(s.grade_name||'—')}</td>
         <td style="font-size:.8rem;color:var(--gray)">${dateStr}</td>
         <td><span style="background:var(--blue-light);color:var(--blue);padding:4px 10px;border-radius:6px;font-size:.8rem;font-weight:700;white-space:nowrap">⏰ ${timeStr}</span></td>
         <td style="font-size:.8rem;color:var(--gray)">${durStr}</td>
@@ -3471,9 +3478,9 @@ function renderStudentSchedules() {
     <tbody>
     ${data.map((r, i) => `<tr>
       <td style="color:var(--gray);font-size:.78rem">${i+1}</td>
-      <td><div class="u-info"><div class="u-av">${ini(r.student_name)}</div><div class="u-name">${r.student_name||'—'}</div></div></td>
-      <td style="font-size:.8rem">${r.student_phone||'—'}</td>
-      <td><span class="badge b-blue">${r.subject||'—'}</span></td>
+      <td><div class="u-info"><div class="u-av">${escHtml(ini(r.student_name))}</div><div class="u-name">${escHtml(r.student_name||'—')}</div></div></td>
+      <td style="font-size:.8rem">${escHtml(r.student_phone||'—')}</td>
+      <td><span class="badge b-blue">${escHtml(r.subject||'—')}</span></td>
       <td style="font-size:.82rem">${r.grade||'—'}</td>
       <td style="font-size:.78rem;color:var(--gray)">${r.session_type||'—'}</td>
       <td style="font-size:.76rem;max-width:200px;white-space:pre-line;line-height:1.6">
@@ -3481,7 +3488,7 @@ function renderStudentSchedules() {
       </td>
       <td style="font-size:.8rem;font-weight:600">
         ${r._teacher
-          ? `<span style="color:var(--green)">✅ ${r._teacher.full_name}</span>`
+          ? `<span style="color:var(--green)">✅ ${escHtml(r._teacher.full_name)}</span>`
           : `<span style="color:var(--gold)">⏳ لم يُعيّن بعد</span>`}
       </td>
     </tr>`).join('')}
@@ -3516,7 +3523,7 @@ async function loadCatalog() {
     renderCatalogTable();
   } catch(e) {
     document.getElementById('catalog-body').innerHTML =
-      `<div style="padding:30px;text-align:center;color:var(--red)">⚠️ خطأ: ${e.message}</div>`;
+      `<div style="padding:30px;text-align:center;color:var(--red)">⚠️ خطأ: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -3537,7 +3544,7 @@ function buildCatalogStats() {
 function buildCatFilterBtns() {
   const wrap = document.getElementById('catf-btns');
   wrap.innerHTML = _catalogCats.map(c =>
-    `<button class="filter-btn" id="catf-${c.id}" onclick="setCatFilter('${c.id}')">${c.label}</button>`
+    `<button class="filter-btn" id="catf-${c.id}" onclick="setCatFilter('${c.id}')">${escHtml(c.label)}</button>`
   ).join('');
 }
 
@@ -3596,8 +3603,8 @@ function renderCatalogTable() {
     return `<tr style="${rowBg}">
       <td style="font-size:1.3rem;width:44px;text-align:center">${c.icon}</td>
       <td>
-        <div style="font-weight:700;color:var(--dark);margin-bottom:2px">${c.title}</div>
-        <div style="font-size:.76rem;color:var(--gray)">${(c.description||'').slice(0,60)}${(c.description||'').length>60?'...':''}</div>
+        <div style="font-weight:700;color:var(--dark);margin-bottom:2px">${escHtml(c.title)}</div>
+        <div style="font-size:.76rem;color:var(--gray)">${escHtml((c.description||'').slice(0,60))}${(c.description||'').length>60?'...':''}</div>
         ${badgeHtml}
       </td>
       <td>
@@ -3619,7 +3626,7 @@ function renderCatalogTable() {
             style="padding:6px 11px;border-radius:7px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif">
             ✏️ تعديل
           </button>
-          <button onclick="askDelCatalog('${c.id}','${c.title.replace(/'/g,"\'")}' )"
+          <button onclick="askDelCatalog('${c.id}','${_ja(c.title)}' )"
             style="padding:6px 10px;border-radius:7px;border:1.5px solid var(--red);background:transparent;color:var(--red);font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif">
             🗑️
           </button>
@@ -3657,7 +3664,7 @@ function openCatalogModal(id) {
   // populate categories select
   const sel = document.getElementById('cat-category');
   sel.innerHTML = _catalogCats.map(c =>
-    `<option value="${c.id}">${c.label}</option>`
+    `<option value="${c.id}">${escHtml(c.label)}</option>`
   ).join('');
 
   if (!id) {
@@ -3808,7 +3815,7 @@ function openSessionModalAdmin(id) {
   const teacherSel = document.getElementById('as-teacher-sel');
   teacherSel.innerHTML = '<option value="">— اختر المعلم —</option>' +
     approvedTeachers.map(t =>
-      `<option value="${t.id}" ${s?.teacher_id===t.id?'selected':''}>${t.full_name || '—'}${t.specialization ? ' (‫'+t.specialization+'‬)' : ''}</option>`
+      `<option value="${t.id}" ${s?.teacher_id===t.id?'selected':''}>${escHtml(t.full_name || '—')}${t.specialization ? ' (‫'+t.specialization+'‬)' : ''}</option>`
     ).join('');
 
   if (s) {
@@ -3844,7 +3851,7 @@ function openSessionModalAdmin(id) {
   function fillSubjects(teacherId, selectedSubjId, selectedGradeId) {
     const subs = (S.teacherSubjects || []).filter(sub => sub.teacher_id === teacherId);
     subjSel.innerHTML = subs.length
-      ? '<option value="">— اختر المادة —</option>' + subs.map(sub => `<option value="${sub.id}" ${selectedSubjId===sub.id?'selected':''}>${sub.icon||'📚'} ${sub.name}</option>`).join('')
+      ? '<option value="">— اختر المادة —</option>' + subs.map(sub => `<option value="${sub.id}" ${selectedSubjId===sub.id?'selected':''}>${sub.icon||'📚'} ${escHtml(sub.name)}</option>`).join('')
       : '<option value="">— لا توجد مواد لهذا المعلم —</option>';
     if(selectedSubjId) updateSessionGradeDropdownAdmin(selectedSubjId, teacherId, selectedGradeId);
     else document.getElementById('as-grade-sel').innerHTML = '<option value="">— اختر الصف —</option>';
@@ -3865,7 +3872,7 @@ function updateSessionGradeDropdownAdmin(subjId, teacherId, selectedGradeId) {
   const grades = subj?.teacher_grades || [];
   const sel = document.getElementById('as-grade-sel');
   sel.innerHTML = '<option value="">— اختر الصف —</option>' +
-    grades.map(g => `<option value="${g.id}" ${g.id===selectedGradeId?'selected':''}>${g.name}</option>`).join('');
+    grades.map(g => `<option value="${g.id}" ${g.id===selectedGradeId?'selected':''}>${escHtml(g.name)}</option>`).join('');
 
   sel.onchange = (e) => loadStudentsForSessionGradeAdmin(e.target.value, teacherId);
   if (selectedGradeId) loadStudentsForSessionGradeAdmin(selectedGradeId, teacherId);
@@ -3890,7 +3897,7 @@ async function loadStudentsForSessionGradeAdmin(gradeId, teacherId) {
 
   let html = `<label style="display:flex;align-items:center;gap:6px;font-weight:700;border-bottom:1px solid var(--gray-mid);padding-bottom:5px;margin-bottom:5px"><input type="checkbox" id="as-all-students" checked onchange="toggleAllSessionStudentsAdmin(this.checked)" style="accent-color:var(--blue)"> جميع طلاب الصف</label>`;
   (profs||[]).forEach(p => {
-    html += `<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="as-student-cb" value="${p.id}" checked onchange="checkAllStudentsStateAdmin()" style="accent-color:var(--blue)"> ${p.full_name}</label>`;
+    html += `<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="as-student-cb" value="${p.id}" checked onchange="checkAllStudentsStateAdmin()" style="accent-color:var(--blue)"> ${escHtml(p.full_name)}</label>`;
   });
   list.innerHTML = html;
 }
@@ -3958,7 +3965,7 @@ function addExtraGradeRowAdmin() {
   sel.className = 'as-extra-grade-sel';
   sel.style.cssText = 'flex:1;background:var(--gray-light);border:1.5px solid var(--gray-mid);border-radius:10px;padding:9px 12px;font-family:\'Cairo\',sans-serif;font-size:.86rem;direction:rtl;outline:none';
   sel.innerHTML = '<option value="">— اختر الصف الإضافي —</option>' +
-    grades.map(g => `<option value="${g.id}" data-name="${g.name}">${g.name}</option>`).join('');
+    grades.map(g => `<option value="${g.id}" data-name="${escHtml(g.name)}">${escHtml(g.name)}</option>`).join('');
 
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -4114,7 +4121,7 @@ function openAddSubjectAdmin() {
   const sel = document.getElementById('asa-teacher-sel');
   sel.innerHTML = '<option value="">— اختر المعلم —</option>' +
     approvedTeachers.map(t =>
-      `<option value="${t.id}">${t.full_name || '—'}${t.specialization ? ' (‫'+t.specialization+'‬)' : ''}</option>`
+      `<option value="${t.id}">${escHtml(t.full_name || '—')}${t.specialization ? ' (‫'+t.specialization+'‬)' : ''}</option>`
     ).join('');
 
   document.getElementById('asa-name').value = '';
@@ -4162,7 +4169,7 @@ function openAssignTeacher(reqId, studentId, subject) {
   const sel = document.getElementById('assign-teacher-sel');
   sel.innerHTML = '<option value="">— اختر المعلم —</option>' +
     approvedTeachers.map(t =>
-      `<option value="${t.id}">${t.full_name || '—'} ${t.specialization ? '(‫'+t.specialization+'‬)' : ''}</option>`
+      `<option value="${t.id}">${escHtml(t.full_name || '—')} ${t.specialization ? '(‫'+t.specialization+'‬)' : ''}</option>`
     ).join('');
 
   document.getElementById('assign-grade-sel').innerHTML = '<option value="">— اختر صف المعلم —</option>';
@@ -4175,7 +4182,7 @@ function openAssignTeacher(reqId, studentId, subject) {
     const { data: grades } = await sb.from('teacher_grades').select('id,name').eq('teacher_id', tid);
     document.getElementById('assign-grade-sel').innerHTML =
       '<option value="">— اختر صف —</option>' +
-      (grades || []).map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+      (grades || []).map(g => `<option value="${g.id}">${escHtml(g.name)}</option>`).join('');
   };
 
   document.getElementById('mdl-assign-teacher').classList.add('show');
@@ -4224,7 +4231,7 @@ async function saveAssignTeacher() {
     document.getElementById('mdl-assign-teacher').classList.remove('show');
     renderReqTable();
   } catch(e) {
-    document.getElementById('assign-msg').innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    document.getElementById('assign-msg').innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   } finally {
     btn.disabled = false; btn.textContent = '💾 تعيين المعلم';
   }
@@ -4337,17 +4344,17 @@ function renderStudentsTable(students, rm, approvedReqMap, realEnrollMap) {
       <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer">
         <span style="display:inline-block;background:var(--gold-light);color:#92400E;font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:20px;letter-spacing:.5px;border:1px solid #FCD34D;font-family:monospace">${s.backup_password||'—'}</span>
       </td>
-      <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer;font-size:.78rem;color:var(--gray);word-break:break-all" title="${s.email||''}">${s.email||'—'}</td>
+      <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer;font-size:.78rem;color:var(--gray);word-break:break-all" title="${escHtml(s.email||'')}">${escHtml(s.email||'—')}</td>
       <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer">
         <div class="u-info">
           <div class="u-av">${s.avatar_url ? `<img src="${s.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : ini(s.full_name)}</div>
           <div>
-            <div class="u-name">${s.full_name||'—'}</div>
+            <div class="u-name">${escHtml(s.full_name||'—')}</div>
             <div class="u-sub">📧 ${s.id.slice(0,8)}…</div>
           </div>
         </div>
       </td>
-      <td style="font-size:.84rem;cursor:pointer" onclick="openStudentDetail('${s.id}')">${s.phone||'—'}</td>
+      <td style="font-size:.84rem;cursor:pointer" onclick="openStudentDetail('${s.id}')">${escHtml(s.phone||'—')}</td>
       <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer">
         ${(realEnrollMap||{})[s.id] > 0
           ? `<span class="badge b-blue">📤 ${((rm||{})[s.id]||[]).length || 1} طلب</span>`
@@ -4358,10 +4365,10 @@ function renderStudentsTable(students, rm, approvedReqMap, realEnrollMap) {
       <td>
         <div class="acts">
           ${firstReq
-            ? `<button class="btn-assign" onclick="event.stopPropagation();openAssignTeacher('${firstReq.id}','${s.id}','${(firstReq.subject||'').replace(/'/g,'')}')">👨‍🏫 ${firstReq.assigned_teacher_id ? 'تغيير معلم' : 'تعيين معلم'}</button>`
+            ? `<button class="btn-assign" onclick="event.stopPropagation();openAssignTeacher('${firstReq.id}','${s.id}','${_ja(firstReq.subject||'')}')">👨‍🏫 ${firstReq.assigned_teacher_id ? 'تغيير معلم' : 'تعيين معلم'}</button>`
             : `<span class="badge b-gray" style="font-size:.7rem">لا طلبات مقبولة</span>`
           }
-          <button class="btn-rm" onclick="event.stopPropagation();openDeleteStudent('${s.id}','${(s.full_name||'').replace(/'/g,"\\'")}')">🗑️ حذف</button>
+          <button class="btn-rm" onclick="event.stopPropagation();openDeleteStudent('${s.id}','${_ja(s.full_name||'')}')">🗑️ حذف</button>
           <button style="padding:6px 12px;border:none;border-radius:7px;font-family:'Cairo',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer;background:#ECFDF5;color:#0E9F6E;border:1px solid #A7F3D0;display:flex;align-items:center;gap:4px;white-space:nowrap" onclick="event.stopPropagation();downloadStudentCard('${s.id}')">📥 بطاقة الحساب</button>
         </div>
       </td>
@@ -4471,7 +4478,7 @@ async function openStudentDetail(studentId) {
       <div class="t-mdl-av" style="background:linear-gradient(135deg,var(--green),#0B8A5F)">
         ${s.avatar_url ? `<img src="${s.avatar_url}">` : ini(s.full_name)}
       </div>
-      <div class="t-mdl-name">${s.full_name || '—'}</div>
+      <div class="t-mdl-name">${escHtml(s.full_name || '—')}</div>
       <div class="t-mdl-spec">🎓 طالب</div>
       ${s.student_number ? `<div style="margin-top:6px"><span style="display:inline-block;background:var(--blue-light);color:var(--blue);font-weight:700;font-size:.85rem;padding:4px 14px;border-radius:20px;letter-spacing:.5px">🪪 رقم الطالب: ${s.student_number}</span></div>` : ''}
     </div>
@@ -4486,7 +4493,7 @@ async function openStudentDetail(studentId) {
     <div class="t-info-grid">
       <div class="t-info-item">
         <div class="t-info-lbl">📱 رقم الهاتف</div>
-        <div class="t-info-val">${s.phone || '—'}</div>
+        <div class="t-info-val">${escHtml(s.phone || '—')}</div>
       </div>
       <div class="t-info-item">
         <div class="t-info-lbl">📅 تاريخ التسجيل</div>
@@ -4514,13 +4521,13 @@ async function openStudentDetail(studentId) {
             const assignedTeacherId = r.assigned_teacher_id || teacherIdForReq;
             return `
           <div
-            ${isApproved ? `onclick="openStudentSubjectDetailFromReq('${studentId}','${assignedTeacherId}','${(r.subject||'').replace(/'/g,"\\'")}','${(r.grade||'').replace(/'/g,"\\'")}','${r.id}')"` : ''}
+            ${isApproved ? `onclick="openStudentSubjectDetailFromReq('${studentId}','${assignedTeacherId}','${_ja(r.subject||'')}','${_ja(r.grade||'')}','${r.id}')"` : ''}
             style="padding:10px 14px;background:${isApproved?'var(--green-light)':'var(--gray-light)'};border-radius:10px;margin-bottom:7px;border-right:3px solid ${isApproved?'var(--green)':r.status==='rejected'?'var(--red)':'var(--gold)'};${isApproved?'cursor:pointer;border:1.5px solid #6EE7B7;':''}transition:all .2s"
             ${isApproved ? `onmouseover="this.style.background='#A7F3D0'" onmouseout="this.style.background='var(--green-light)'"` : ''}>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
               <div style="display:flex;align-items:center;gap:8px">
                 <span style="font-size:1.1rem">📚</span>
-                <span style="font-size:.88rem;font-weight:700;color:var(--dark)">${r.subject||'—'}</span>
+                <span style="font-size:.88rem;font-weight:700;color:var(--dark)">${escHtml(r.subject||'—')}</span>
               </div>
               <div style="display:flex;align-items:center;gap:6px">
                 ${statusBadge(r.status)}
@@ -4581,7 +4588,7 @@ async function openStudentDetail(studentId) {
       stuSessions = stuSessions.map(s => ({...s, teacher_name: pm[s.teacher_id]?.full_name || '—'}));
       document.getElementById('sd-schedule-content').innerHTML = adminRenderScheduleGrid(stuSessions, true);
     } catch(e) {
-      document.getElementById('sd-schedule-content').innerHTML = `<div class="msg-err">❌ فشل تحميل الجدول: ${e.message}</div>`;
+      document.getElementById('sd-schedule-content').innerHTML = `<div class="msg-err">❌ فشل تحميل الجدول: ${escHtml(e.message)}</div>`;
     }
 }
 
@@ -4642,7 +4649,7 @@ async function smLoadData() {
 
     smRenderSubs();
   } catch(e) {
-    document.getElementById('manage-student-msg').innerHTML = `<div class="msg-err">❌ فشل تحميل البيانات: ${e.message}</div>`;
+    document.getElementById('manage-student-msg').innerHTML = `<div class="msg-err">❌ فشل تحميل البيانات: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -4671,7 +4678,7 @@ function smRenderSubs() {
     <div style="border:1.5px solid ${statusColor[r.status]||'var(--gray-mid)'};border-radius:12px;padding:14px 16px;margin-bottom:10px;background:${statusBg[r.status]||'var(--gray-light)'}">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">
         <div>
-          <div style="font-size:.92rem;font-weight:900;color:var(--dark)">📚 ${r.subject || '—'}</div>
+          <div style="font-size:.92rem;font-weight:900;color:var(--dark)">📚 ${escHtml(r.subject || '—')}</div>
           ${r.grade ? `<div style="font-size:.76rem;color:var(--gray);margin-top:2px">🏫 ${r.grade}</div>` : ''}
         </div>
         <span class="badge" style="background:${statusBg[r.status]||'var(--gray-light)'};color:${statusColor[r.status]||'var(--gray)'};border:1px solid ${statusColor[r.status]||'var(--gray-mid)'}">
@@ -4693,7 +4700,7 @@ function smRenderSubs() {
           onmouseout="this.style.background='var(--blue-light)';this.style.color='var(--blue)'">
           ✏️ تعديل الاشتراك
         </button>
-        <button onclick="smAskRemoveSub('${r.id}','${(r.subject||'').replace(/'/g,"\\'")}','${_smStudentId}','${r.assigned_teacher_id||""}')"
+        <button onclick="smAskRemoveSub('${r.id}','${_ja(r.subject||'')}','${_smStudentId}','${r.assigned_teacher_id||""}')"
           style="padding:7px 14px;background:var(--red-light);color:var(--red);border:1px solid #FECACA;border-radius:8px;font-family:'Cairo',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px"
           onmouseover="this.style.background='var(--red)';this.style.color='#fff'"
           onmouseout="this.style.background='var(--red-light)';this.style.color='var(--red)'">
@@ -4717,7 +4724,7 @@ function smRenderGroups() {
     <div style="border:1.5px solid #BFDBFE;border-radius:12px;padding:14px 16px;margin-bottom:10px;background:var(--blue-light)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
         <div>
-          <div style="font-size:.92rem;font-weight:900;color:var(--dark)">📖 ${e.subject_name || '—'}</div>
+          <div style="font-size:.92rem;font-weight:900;color:var(--dark)">📖 ${escHtml(e.subject_name || '—')}</div>
           <div style="font-size:.75rem;color:var(--gray);margin-top:2px">
             ${e.grade_name ? `🏫 ${e.grade_name} · ` : ''}
             👨‍🏫 ${teacherName}
@@ -4725,7 +4732,7 @@ function smRenderGroups() {
         </div>
         <div style="font-size:.73rem;color:var(--gray)">📅 ${fds(e.enrolled_at)}</div>
       </div>
-      <button onclick="smAskRemoveEnrollment('${e.id}','${(e.subject_name||'').replace(/'/g,"\\'")}','${teacherName.replace(/'/g,"\\'")}')"
+      <button onclick="smAskRemoveEnrollment('${e.id}','${_ja(e.subject_name||'')}','${_ja(teacherName)}')"
         style="padding:7px 14px;background:var(--red-light);color:var(--red);border:1px solid #FECACA;border-radius:8px;font-family:'Cairo',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px"
         onmouseover="this.style.background='var(--red)';this.style.color='#fff'"
         onmouseout="this.style.background='var(--red-light)';this.style.color='var(--red)'">
@@ -4847,7 +4854,7 @@ async function confirmRemoveFromSubject() {
     await smLoadData();
 
   } catch(e) {
-    msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
     btn.disabled = false; btn.textContent = '🗑️ نعم، إزالة';
   }
 }
@@ -5112,7 +5119,7 @@ async function openStudentSubjectDetail(studentId, teacherId, subjectName, grade
                   : '';
                 return `<div style="display:grid;grid-template-columns:1fr 120px 80px 80px;gap:0;padding:10px 14px;border-bottom:${i<sessions.length-1?'1px solid var(--gray-mid)':'none'};background:${i%2===0?'#fff':'#fafafa'};align-items:center">
                   <div>
-                    <div style="font-size:.84rem;font-weight:700;color:var(--dark)">${s.title || 'حصة ' + (i+1)}</div>
+                    <div style="font-size:.84rem;font-weight:700;color:var(--dark)">${escHtml(s.title || 'حصة ' + (i+1))}</div>
                     ${s.zoom_link ? `<a href="${s.zoom_link}" target="_blank" style="font-size:.7rem;color:var(--blue);text-decoration:none">🔗 رابط Zoom</a>` : ''}
                   </div>
                   <div style="text-align:center">
@@ -5159,7 +5166,7 @@ async function openStudentSubjectDetail(studentId, teacherId, subjectName, grade
               ${examResultsFiltered.map((r, i) => `
                 <div style="display:grid;grid-template-columns:1fr 90px 90px 90px;gap:0;padding:10px 14px;border-bottom:${i<examResultsFiltered.length-1?'1px solid var(--gray-mid)':'none'};background:${i%2===0?'#fff':'#fafafa'};align-items:center">
                   <div>
-                    <div style="font-size:.84rem;font-weight:700;color:var(--dark)">${r._exam?.title || 'اختبار'}</div>
+                    <div style="font-size:.84rem;font-weight:700;color:var(--dark)">${escHtml(r._exam?.title || 'اختبار')}</div>
                     <div style="font-size:.7rem;color:var(--gray)">${fds(r.created_at)}</div>
                   </div>
                   <div style="text-align:center;font-size:.84rem;font-weight:700;color:var(--dark)">${r.score}/${r.total_questions}</div>
@@ -5177,7 +5184,7 @@ async function openStudentSubjectDetail(studentId, teacherId, subjectName, grade
       </div>`;
 
   } catch(e) {
-    body.innerHTML = `<div class="empty-box"><div class="ei">⚠️</div><div class="et">خطأ في جلب البيانات</div><div class="ed">${e.message}</div></div>`;
+    body.innerHTML = `<div class="empty-box"><div class="ei">⚠️</div><div class="et">خطأ في جلب البيانات</div><div class="ed">${escHtml(e.message)}</div></div>`;
   }
 }
 
@@ -5301,7 +5308,7 @@ async function loadTeachers() {
 
     renderTeachersTable();
   } catch(e) {
-    el.innerHTML = `<div class="empty-box"><div class="ei">⚠️</div><div class="et">خطأ: ${e.message}</div></div>`;
+    el.innerHTML = `<div class="empty-box"><div class="ei">⚠️</div><div class="et">خطأ: ${escHtml(e.message)}</div></div>`;
   }
 }
 
@@ -5406,18 +5413,18 @@ function renderTeachersTable() {
       </div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:160px;flex-shrink:0">
         <span style="font-size:.68rem;color:var(--gray);font-weight:600">📧 البريد الإلكتروني</span>
-        <span style="font-size:.74rem;color:var(--dark);font-weight:600;word-break:break-all" title="${t.email||''}">${t.email || '—'}</span>
+        <span style="font-size:.74rem;color:var(--dark);font-weight:600;word-break:break-all" title="${escHtml(t.email||'')}">${escHtml(t.email || '—')}</span>
       </div>
       <div class="t-av">${t.avatar_url ? `<img src="${t.avatar_url}">` : ini(t.full_name)}</div>
       <div class="t-info">
-        <div class="t-name">${t.full_name || '—'}</div>
+        <div class="t-name">${escHtml(t.full_name || '—')}</div>
         <div class="t-sub">
           ${t.specialization ? `📚 ${t.specialization}` : ''}
           ${t.experience_years ? ` · ${t.experience_years} خبرة` : ''}
           ${t.phone ? ` · 📱 ${t.phone}` : ''}
           · 📅 ${fds(t.created_at)}
         </div>
-        ${t.bio ? `<div style="font-size:.74rem;color:var(--gray);margin-top:3px;max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">"${t.bio}"</div>` : ''}
+        ${t.bio ? `<div style="font-size:.74rem;color:var(--gray);margin-top:3px;max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">"${escHtml(t.bio)}"</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
         ${statusBadge[getTeacherStatus(t)] || ''}
@@ -5469,7 +5476,7 @@ async function openTeacherDetail(teacherId) {
   body.innerHTML = `
     <div style="text-align:center;padding:10px 0 16px">
       <div class="t-mdl-av">${t.avatar_url ? `<img src="${t.avatar_url}">` : ini(t.full_name)}</div>
-      <div class="t-mdl-name">${t.full_name || '—'}</div>
+      <div class="t-mdl-name">${escHtml(t.full_name || '—')}</div>
       <div class="t-mdl-spec">${t.specialization || 'لا يوجد تخصص'}</div>
       <div style="margin-top:8px">
         <span style="background:${statusColor[st]}22;color:${statusColor[st]};border:1px solid ${statusColor[st]}44;padding:4px 14px;border-radius:50px;font-size:.78rem;font-weight:700">${statusLabel[st]}</span>
@@ -5486,7 +5493,7 @@ async function openTeacherDetail(teacherId) {
     <div class="t-info-grid">
       <div class="t-info-item">
         <div class="t-info-lbl">📱 رقم الهاتف</div>
-        <div class="t-info-val">${t.phone || '—'}</div>
+        <div class="t-info-val">${escHtml(t.phone || '—')}</div>
       </div>
       <div class="t-info-item">
         <div class="t-info-lbl">📅 تاريخ الانضمام</div>
@@ -5505,7 +5512,7 @@ async function openTeacherDetail(teacherId) {
     ${t.bio ? `
     <div style="background:var(--blue-light);border-radius:9px;padding:12px 14px;margin-bottom:14px">
       <div style="font-size:.72rem;color:var(--gray);margin-bottom:5px">📝 نبذة عن المعلم</div>
-      <div style="font-size:.85rem;color:var(--dark);line-height:1.7">${t.bio}</div>
+      <div style="font-size:.85rem;color:var(--dark);line-height:1.7">${escHtml(t.bio)}</div>
     </div>` : ''}
 
     <div style="margin-bottom:14px">
@@ -5514,7 +5521,7 @@ async function openTeacherDetail(teacherId) {
         ? subjects.map(s => `
           <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--gray-light);border-radius:8px;margin-bottom:6px">
             <span>📚</span>
-            <span style="font-size:.85rem;font-weight:600;flex:1">${s.name||'—'}</span>
+            <span style="font-size:.85rem;font-weight:600;flex:1">${escHtml(s.name||'—')}</span>
             <span style="font-size:.72rem;color:var(--gray)">${(s.teacher_grades||[]).map(g=>g.name).join(' · ')}</span>
             ${s.is_approved ? '<span class="badge b-approved" style="font-size:.65rem">✅</span>' : '<span class="badge b-pending" style="font-size:.65rem">⏳</span>'}
           </div>`).join('')
@@ -5528,7 +5535,7 @@ async function openTeacherDetail(teacherId) {
       ${sessions.map(s => `
         <div style="display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--green-light);border-radius:8px;margin-bottom:5px">
           <span>🗓️</span>
-          <span style="font-size:.82rem;font-weight:600;flex:1">${s.subject_name||''}</span>
+          <span style="font-size:.82rem;font-weight:600;flex:1">${escHtml(s.subject_name||'')}</span>
           <span style="font-size:.76rem;color:var(--gray)">${fdt(s.scheduled_at)}</span>
         </div>`).join('')}
     </div>` : ''}
@@ -5565,7 +5572,7 @@ async function openTeacherDetail(teacherId) {
     
     document.getElementById('td-schedule-content').innerHTML = adminRenderScheduleGrid(allTchSess || [], false);
   } catch(e) {
-    document.getElementById('td-schedule-content').innerHTML = `<div class="msg-err">❌ فشل تحميل الجدول: ${e.message}</div>`;
+    document.getElementById('td-schedule-content').innerHTML = `<div class="msg-err">❌ فشل تحميل الجدول: ${escHtml(e.message)}</div>`;
   }
 
   // Action buttons
@@ -5591,7 +5598,7 @@ async function loadTeacherApps() {
       .order('created_at', { ascending:false });
     if (error) throw error;
 
-    S.teacherApps = (data || []).map(r => { const e = escDeep(r); e._raw_video_url = r.video_url; return e; });
+    S.teacherApps = (data || []).map(r => { const e = escDeep(r); e._raw_video_url = r.video_url; e._raw = r; return e; });
 
     const badge = document.getElementById('teacher-apps-badge');
     if (S.teacherApps.length > 0) { badge.textContent = S.teacherApps.length; badge.style.display = 'inline-flex'; }
@@ -5599,7 +5606,7 @@ async function loadTeacherApps() {
 
     renderTeacherAppsList();
   } catch (e) {
-    el.innerHTML = `<div class="empty-box"><div class="ei">⚠️</div><div class="et">خطأ: ${e.message}</div></div>`;
+    el.innerHTML = `<div class="empty-box"><div class="ei">⚠️</div><div class="et">خطأ: ${escHtml(e.message)}</div></div>`;
   }
 }
 
@@ -5722,7 +5729,7 @@ function openTeacherAppDetail(id) {
 async function deleteTeacherApp(id) {
   const a = S.teacherApps.find(x => x.id === id);
   if (!a) return;
-  if (!confirm(`متأكد إنك عايز تحذف طلب "${a.full_name || 'المعلم'}"؟ الإجراء ده مش هيتراجع.`)) return;
+  if (!confirm(`متأكد إنك عايز تحذف طلب "${(a._raw||a).full_name || 'المعلم'}"؟ الإجراء ده مش هيتراجع.`)) return;
 
   try {
     const { error } = await sb.from('teacher_applications').delete().eq('id', id);
@@ -5786,7 +5793,8 @@ function exportTeacherAppsToExcel() {
 
   const whatsappColIndex = headers.indexOf('واتساب');
 
-  const dataRows = S.teacherApps.map((a, i) => {
+  const dataRows = S.teacherApps.map((a0, i) => {
+    const a = a0._raw || a0; // البيانات الأصلية (غير مُهرّبة) للتصدير
     const subjects = a.subjects || [];
     const subjectCells = subjectHeaders.map((_, idx) => subjects[idx] || '');
     const waLink = a.phone ? `https://wa.me/${String(a.phone).replace(/[^0-9]/g, '').replace(/^0/, '20')}` : '';
@@ -5982,7 +5990,7 @@ function adminRenderScheduleGrid(data, isStudent) {
   html += `</tr></thead><tbody>`;
 
   DAYS.forEach(d => {
-    html += `<tr><td class="std-day">${d.name}</td>`;
+    html += `<tr><td class="std-day">${escHtml(d.name)}</td>`;
     hourRange.forEach(h => {
       const s = lookup[d.idx][h];
       if(!s) {
@@ -5993,7 +6001,7 @@ function adminRenderScheduleGrid(data, isStudent) {
         const c        = colorMap[titleKey] || ADMIN_PAL[0];
         const dur      = s.duration_min || 60;
         html += `<td style="padding:2px">
-          <div class="admin-sched-cell" style="background:${c.bg};color:${c.text};border-color:${c.border}" title="${titleKey} · ${subKey}">
+          <div class="admin-sched-cell" style="background:${c.bg};color:${escHtml(c.text)};border-color:${c.border}" title="${titleKey} · ${subKey}">
             <div class="admin-sched-cell-subj">${titleKey}</div>
             <div class="admin-sched-cell-sub">${subKey}</div>
             <div class="admin-sched-cell-time">${new Date(s.scheduled_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</div>
@@ -6191,7 +6199,7 @@ async function loadAdminExams() {
       ? leaderboard.map((s, i) => `
         <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--gray-mid)">
           <div style="width:32px;height:32px;border-radius:50%;background:${i<3?'var(--gold)':'var(--gray-mid)'};display:flex;align-items:center;justify-content:center;font-weight:900;color:${i<3?'#fff':'var(--gray)'};font-size:.85rem">${i+1}</div>
-          <div style="flex:1"><div style="font-weight:700;font-size:.9rem">${s.name}</div><div style="font-size:.75rem;color:var(--gray)">${s.count} اختبار</div></div>
+          <div style="flex:1"><div style="font-weight:700;font-size:.9rem">${escHtml(s.name)}</div><div style="font-size:.75rem;color:var(--gray)">${s.count} اختبار</div></div>
           <div style="font-weight:900;font-size:1.1rem;color:${s.avg>=60?'var(--green)':'var(--red)'}">${s.avg}%</div>
         </div>`).join('')
       : '<p style="text-align:center;color:var(--gray);padding:20px">لا توجد نتائج بعد</p>';
@@ -6259,8 +6267,8 @@ async function loadAdminExams() {
           <div style="display:flex;align-items:center;gap:14px;padding:14px 0;cursor:pointer" onclick="const d=document.getElementById('admin-exam-detail-${ex.id}');d.style.display=d.style.display==='none'?'block':'none'">
             <div style="font-size:1.3rem">📝</div>
             <div style="flex:1">
-              <div style="font-weight:700;font-size:.9rem">${ex.title}</div>
-              <div style="font-size:.75rem;color:var(--gray)">${ex.subject}${ex.grade?' · '+ex.grade:''} · المعلم: ${pMap[ex.teacher_id]||'—'} · ${ex.is_published?'✅ منشور':'📄 مسودة'} · ${ex.is_results_published?'📊 نتائج معتمدة':'🔒 مخفية'}</div>
+              <div style="font-weight:700;font-size:.9rem">${escHtml(ex.title)}</div>
+              <div style="font-size:.75rem;color:var(--gray)">${escHtml(ex.subject)}${ex.grade?' · '+ex.grade:''} · المعلم: ${pMap[ex.teacher_id]||'—'} · ${ex.is_published?'✅ منشور':'📄 مسودة'} · ${ex.is_results_published?'📊 نتائج معتمدة':'🔒 مخفية'}</div>
             </div>
             <div style="text-align:center"><div style="font-weight:900;color:var(--blue)">${cnt}</div><div style="font-size:.7rem;color:var(--gray)">مشارك</div></div>
             <div style="text-align:center;margin-right:12px"><div style="font-weight:900;color:${avg>=60||avg==='-'?'var(--green)':'var(--red)'}">${avg}${avg!=='-'?'%':''}</div><div style="font-size:.7rem;color:var(--gray)">متوسط</div></div>
@@ -6353,7 +6361,7 @@ async function saveEditSubscription() {
     document.getElementById('mdl-edit-subscription').classList.remove('show');
     renderReqTable();
   } catch(e) {
-    document.getElementById('esub-msg').innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    document.getElementById('esub-msg').innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   } finally {
     btn.disabled = false; btn.textContent = '💾 حفظ التعديلات';
   }
@@ -6700,10 +6708,10 @@ function filterManualStudents() {
     <div onclick="selectManualStudent('${s.id}')"
          style="padding:10px 13px;cursor:pointer;border-bottom:1px solid var(--gray-mid);font-size:.87rem;display:flex;align-items:center;gap:9px;transition:background .15s"
          onmouseover="this.style.background='var(--gray-light)'" onmouseout="this.style.background=''">
-      <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-mid));display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;font-weight:900;flex-shrink:0">${ini(s.full_name)}</div>
+      <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-mid));display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;font-weight:900;flex-shrink:0">${escHtml(ini(s.full_name))}</div>
       <div>
-        <div style="font-weight:700;color:var(--dark)">${s.full_name || '—'}</div>
-        <div style="font-size:.73rem;color:var(--gray)">${s.phone || '—'}</div>
+        <div style="font-weight:700;color:var(--dark)">${escHtml(s.full_name || '—')}</div>
+        <div style="font-size:.73rem;color:var(--gray)">${escHtml(s.phone || '—')}</div>
       </div>
     </div>
   `).join('');
@@ -6722,10 +6730,10 @@ function selectManualStudent(id) {
   selDiv.style.display = 'flex';
   selDiv.innerHTML = `
     <div style="display:flex;align-items:center;gap:9px">
-      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--green),#0B8A5F);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.78rem;font-weight:900">${ini(s.full_name)}</div>
+      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--green),#0B8A5F);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.78rem;font-weight:900">${escHtml(ini(s.full_name))}</div>
       <div>
-        <div style="font-size:.88rem;font-weight:700;color:#065F46">${s.full_name || '—'}</div>
-        <div style="font-size:.73rem;color:#0E9F6E">${s.phone || '—'}</div>
+        <div style="font-size:.88rem;font-weight:700;color:#065F46">${escHtml(s.full_name || '—')}</div>
+        <div style="font-size:.73rem;color:#0E9F6E">${escHtml(s.phone || '—')}</div>
       </div>
     </div>
     <button onclick="clearManualStudent()" style="background:none;border:none;cursor:pointer;font-size:1rem;color:#0E9F6E" title="تغيير الطالب">✕</button>
@@ -6745,7 +6753,7 @@ async function loadManualGrades(subjectId) {
   if (!subjectId) { gSel.innerHTML = '<option value="">— اختر صف المعلم —</option>'; return; }
   const { data: grades } = await sb.from('teacher_grades').select('id,name').eq('subject_id', subjectId);
   gSel.innerHTML = '<option value="">— اختر صف —</option>' +
-    (grades || []).map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+    (grades || []).map(g => `<option value="${g.id}">${escHtml(g.name)}</option>`).join('');
 }
 
 function handleManualCurriculumSelect() {
@@ -6780,7 +6788,7 @@ function handleManualGradeSelect() {
     const approvedTeachers = (S.teachers || []).filter(t => t.teacher_approved === true);
     teacherSel.innerHTML = '<option value="">— اختر المعلم —</option>' +
       approvedTeachers.map(t =>
-        `<option value="${t.id}">${t.full_name || '—'} ${t.specialization ? '('+t.specialization+')' : ''}</option>`
+        `<option value="${t.id}">${escHtml(t.full_name || '—')} ${t.specialization ? '('+t.specialization+')' : ''}</option>`
       ).join('');
     teacherSel.disabled = false;
     teacherSel.style.background = 'var(--white)';
@@ -6834,7 +6842,7 @@ async function handleManualTeacherSelect() {
   const { data: subjects } = await sb.from('teacher_subjects')
     .select('id,name').eq('teacher_id', teacherId).eq('is_approved', true).order('name');
   subjectSel.innerHTML = '<option value="">— اختر المادة —</option>' +
-    (subjects || []).map(s => `<option value="${s.id}">${s.name}</option>`).join('') +
+    (subjects || []).map(s => `<option value="${s.id}">${escHtml(s.name)}</option>`).join('') +
     '<option value="__other__">✏️ كتابة يدوية...</option>';
   subjectSel.disabled = false;
   subjectSel.value = '';
@@ -6989,7 +6997,7 @@ async function saveManualEnroll() {
     if (typeof loadStudents === 'function') loadStudents();
 
   } catch(e) {
-    msgEl.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    msgEl.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   } finally {
     btn.disabled = false; btn.textContent = '✅ إضافة الاشتراك';
   }
@@ -7117,7 +7125,7 @@ async function scLoadTeachers() {
     _scTeachers = data || [];
     scRenderTeachers();
   } catch(e) {
-    cont.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    cont.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -7133,12 +7141,12 @@ function scRenderTeachers() {
         ${t.avatar_url ? `<img src="${t.avatar_url}" alt="">` : (t.full_name||'م').charAt(0)}
       </div>
       <div style="flex:1;">
-        <div class="t-name">${t.full_name || '—'}</div>
+        <div class="t-name">${escHtml(t.full_name || '—')}</div>
         <div class="t-sub">${t.specialization || ''}</div>
       </div>
       ${t.teacher_is_pinned ? '<span class="sc-pin-badge">📌 ثابت</span>' : ''}
       <div class="acts">
-        <button class="btn-ed" onclick="scOpenTeacherPin('${t.id}','${(t.full_name||'').replace(/'/g,"\\'")}',${t.teacher_sort_order||0},${t.teacher_is_pinned?'true':'false'})">📌 ترتيب</button>
+        <button class="btn-ed" onclick="scOpenTeacherPin('${t.id}','${_ja(t.full_name||'')}',${t.teacher_sort_order||0},${t.teacher_is_pinned?'true':'false'})">📌 ترتيب</button>
       </div>
     </div>
   `).join('');
@@ -7187,7 +7195,7 @@ async function scSaveTeacherPin() {
     closeMdl('mdl-sc-teacher-pin');
     toast('✅ تم تحديث إعدادات المدرس');
     scLoadTeachers();
-  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`; }
+  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`; }
 }
 
 // ════════════════════════════
@@ -7216,7 +7224,7 @@ async function scLoadPricing() {
     _scPrices = data || [];
     scRenderPricing();
   } catch(e) {
-    tbody.innerHTML = `<tr><td colspan="7" class="msg-err">❌ ${e.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="msg-err">❌ ${escHtml(e.message)}</td></tr>`;
   }
 }
 
@@ -7310,7 +7318,7 @@ async function scSaveCountry() {
     closeMdl('mdl-sc-country');
     toast('✅ تم حفظ بيانات الدولة');
     scLoadPricing();
-  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`; }
+  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`; }
 }
 
 async function scDeleteCountry(id, name) {
@@ -7348,7 +7356,7 @@ async function scLoadBookingFields() {
     _scBookingFields = data || [];
     scRenderBookingFields();
   } catch(e) {
-    tbody.innerHTML = `<tr><td colspan="5" class="msg-err">❌ ${e.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" class="msg-err">❌ ${escHtml(e.message)}</td></tr>`;
   }
 }
 
@@ -7435,7 +7443,7 @@ async function scSaveBookingField() {
     closeMdl('mdl-sc-booking-field');
     toast('✅ تم حفظ الحقل');
     scLoadBookingFields();
-  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`; }
+  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`; }
 }
 
 async function scDeleteBookingField(id, label) {
@@ -7465,7 +7473,7 @@ async function scLoadReviews() {
     _scReviews = data || [];
     scRenderReviews();
   } catch(e) {
-    cont.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    cont.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -7555,7 +7563,7 @@ async function scSaveReview() {
     closeMdl('mdl-sc-review');
     toast('✅ تم حفظ الرأي');
     scLoadReviews();
-  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`; }
+  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`; }
 }
 
 async function scDeleteReview(id) {
@@ -7581,7 +7589,7 @@ async function scLoadContact() {
     if (error) throw error;
     _scContacts = data || [];
     scRenderContacts();
-  } catch(e) { cont.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`; }
+  } catch(e) { cont.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`; }
 }
 
 function scRenderContacts() {
@@ -7591,7 +7599,7 @@ function scRenderContacts() {
     <div class="sc-contact-item">
       <div class="sc-contact-icon">${c.icon}</div>
       <div class="sc-contact-body">
-        <div class="sc-contact-label">${c.label}</div>
+        <div class="sc-contact-label">${escHtml(c.label)}</div>
         <div class="sc-contact-val">${c.value}</div>
         ${c.link ? `<a href="${c.link}" target="_blank" style="font-size:.75rem;color:var(--blue);">${c.link}</a>` : ''}
       </div>
@@ -7658,7 +7666,7 @@ async function scSaveContact() {
     closeMdl('mdl-sc-contact');
     toast('✅ تم حفظ معلومة التواصل');
     scLoadContact();
-  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`; }
+  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`; }
 }
 
 async function scDeleteContact(id) {
@@ -7684,7 +7692,7 @@ async function scLoadFaq() {
     if (error) throw error;
     _scFaqs = data || [];
     scRenderFaqs();
-  } catch(e) { cont.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`; }
+  } catch(e) { cont.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`; }
 }
 
 function scRenderFaqs() {
@@ -7694,8 +7702,8 @@ function scRenderFaqs() {
     <div class="sc-faq-item ${f.is_visible === false ? 'opacity-50' : ''}">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
         <div style="flex:1;">
-          <div class="sc-faq-q">❓ ${f.question}</div>
-          <div class="sc-faq-a">${f.answer}</div>
+          <div class="sc-faq-q">❓ ${escHtml(f.question)}</div>
+          <div class="sc-faq-a">${escHtml(f.answer)}</div>
         </div>
         <div class="acts" style="flex-shrink:0;flex-direction:column;align-items:flex-end;">
           <button class="btn-ed" onclick="scOpenEditFaq('${f.id}')">✏️ تعديل</button>
@@ -7760,7 +7768,7 @@ async function scSaveFaq() {
     closeMdl('mdl-sc-faq');
     toast('✅ تم حفظ السؤال');
     scLoadFaq();
-  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`; }
+  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`; }
 }
 
 async function scDeleteFaq(id) {
@@ -7802,7 +7810,7 @@ async function annLoad() {
     annStats();
     annRender();
   } catch(e) {
-    list.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    list.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -7839,12 +7847,12 @@ function annRender() {
       <div class="stat-icon ${tm.cls}" style="flex-shrink:0;">${tm.icon}</div>
       <div style="flex:1;min-width:0;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-          <span style="font-size:.95rem;font-weight:900;color:var(--dark);">${a.title}</span>
-          <span style="font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:50px;background:var(--gray-light);color:var(--gray);">${tm.label}</span>
-          <span style="font-size:.7rem;font-weight:700;color:${sm.color};">${sm.dot} ${sm.label}</span>
+          <span style="font-size:.95rem;font-weight:900;color:var(--dark);">${escHtml(a.title)}</span>
+          <span style="font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:50px;background:var(--gray-light);color:var(--gray);">${escHtml(tm.label)}</span>
+          <span style="font-size:.7rem;font-weight:700;color:${sm.color};">${sm.dot} ${escHtml(sm.label)}</span>
           ${a.is_visible===false ? '<span style="font-size:.7rem;background:#FEF9C3;color:#854D0E;padding:3px 8px;border-radius:50px;font-weight:700;">مخفي</span>' : ''}
         </div>
-        <div style="font-size:.82rem;color:var(--gray);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:500px;">${(a.description||'').substring(0,120)}${(a.description||'').length>120?'...':''}</div>
+        <div style="font-size:.82rem;color:var(--gray);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:500px;">${escHtml((a.description||'').substring(0,120))}${(a.description||'').length>120?'...':''}</div>
         <div style="display:flex;gap:12px;font-size:.75rem;color:var(--gray);flex-wrap:wrap;">
           ${a.salary   ? `<span>💰 ${a.salary}</span>` : ''}
           ${a.location ? `<span>📍 ${a.location}</span>` : ''}
@@ -7858,7 +7866,7 @@ function annRender() {
           <input type="checkbox" ${a.is_visible!==false?'checked':''} onchange="annToggleVisible('${a.id}',this)" style="accent-color:var(--green);cursor:pointer;">
           ظاهر
         </label>
-        <button class="btn-rm" onclick="annDelete('${a.id}','${(a.title||'').replace(/'/g,'')}')">🗑️</button>
+        <button class="btn-rm" onclick="annDelete('${a.id}','${_ja(a.title||'')}')">🗑️</button>
       </div>
     </div>`;
   }).join('');
@@ -7936,7 +7944,7 @@ async function annSave() {
     toast('✅ تم حفظ الإعلان بنجاح');
     annLoad();
   } catch(e) {
-    msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -7990,7 +7998,7 @@ async function filesLoad() {
     filesLoadStatsVisibility();
     libLoad();
   } catch(e) {
-    list.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    list.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -8073,15 +8081,15 @@ function filesRender() {
   list.innerHTML = data.map(f => {
     const tags = [];
     if (f.curriculum) tags.push(`<span>📘 ${f.curriculum}</span>`);
-    if (f.grade_name) tags.push(`<span>🎓 ${f.grade_name}</span>`);
+    if (f.grade_name) tags.push(`<span>🎓 ${escHtml(f.grade_name)}</span>`);
     if (f.term) tags.push(`<span>🗓️ ${f.term}</span>`);
-    if (f.subject_name) tags.push(`<span>📚 ${f.subject_name}</span>`);
+    if (f.subject_name) tags.push(`<span>📚 ${escHtml(f.subject_name)}</span>`);
     return `
     <div style="display:flex;align-items:flex-start;gap:14px;padding:16px;border:1px solid var(--gray-mid);border-radius:12px;margin-bottom:10px;background:${f.is_visible===false?'#fffbea':'var(--white)'};transition:box-shadow .2s;" onmouseenter="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)'" onmouseleave="this.style.boxShadow='none'">
       <div class="stat-icon si-blue" style="flex-shrink:0;">📄</div>
       <div style="flex:1;min-width:0;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-          <span style="font-size:.95rem;font-weight:900;color:var(--dark);">${f.title}</span>
+          <span style="font-size:.95rem;font-weight:900;color:var(--dark);">${escHtml(f.title)}</span>
           ${f.is_visible===false ? '<span style="font-size:.7rem;background:#FEF9C3;color:#854D0E;padding:3px 8px;border-radius:50px;font-weight:700;">مخفي</span>' : ''}
           ${!f.unit_id ? '<span style="font-size:.7rem;background:#FEE2E2;color:#991B1B;padding:3px 8px;border-radius:50px;font-weight:700;" title="غير ظاهر في المكتبة حتى يتم تصنيفه">غير مصنّف</span>' : ''}
         </div>
@@ -8103,7 +8111,7 @@ function filesRender() {
           <input type="checkbox" ${f.is_visible!==false?'checked':''} onchange="filesToggleVisible('${f.id}',this)" style="accent-color:var(--green);cursor:pointer;">
           ظاهر
         </label>
-        <button class="btn-rm" onclick="filesDelete('${f.id}','${(f.title||'').replace(/'/g,'')}','${f.storage_path||''}')">🗑️</button>
+        <button class="btn-rm" onclick="filesDelete('${f.id}','${_ja(f.title||'')}','${_ja(f.storage_path||'')}')">🗑️</button>
       </div>
     </div>`;
   }).join('');
@@ -8217,7 +8225,7 @@ async function filesSave() {
     toast('✅ تم حفظ الملف بنجاح');
     filesLoad();
   } catch(e) {
-    msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   } finally {
     document.getElementById('file-upload-prog').style.display = 'none';
   }
@@ -8281,7 +8289,7 @@ async function fpsSave() {
     msg.innerHTML = '<div class="msg-ok">✅ تم حفظ إعدادات الصفحة</div>';
     toast('✅ تم حفظ إعدادات صفحة ملفاتي');
   } catch(e) {
-    msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -8362,7 +8370,7 @@ function libRender() {
     const lj = LIB_LEVELS[j];
     const pid = j === 0 ? null : _libSel[LIB_LEVELS[j - 1].key];
     const opts = (j === 0 || pid) ? libChildren(lj.key, pid) : [];
-    chain += `<div class="lib-chain-item"><label>${lj.label}</label><select onchange="libSelect('${lj.key}',this.value)"><option value="">— اختر ${lj.label} —</option>${
+    chain += `<div class="lib-chain-item"><label>${escHtml(lj.label)}</label><select onchange="libSelect('${lj.key}',this.value)"><option value="">— اختر ${escHtml(lj.label)} —</option>${
       opts.map(o => `<option value="${o.id}" ${_libSel[lj.key] === o.id ? 'selected' : ''}>${libEsc(o.name)}${o.is_visible === false ? ' (مخفي)' : ''}</option>`).join('')
     }</select></div>`;
   }
@@ -8371,7 +8379,7 @@ function libRender() {
   const needParent = idx > 0 && !parentId;
   let listHtml;
   if (needParent) {
-    listHtml = `<div class="empty-box"><div class="ei">👆</div><div class="et">اختر ${LIB_LEVELS[idx - 1].label} أولًا</div><div class="ed">عشان تشوف أو تضيف ${L.plural} التابعة له</div></div>`;
+    listHtml = `<div class="empty-box"><div class="ei">👆</div><div class="et">اختر ${escHtml(LIB_LEVELS[idx - 1].label)} أولًا</div><div class="ed">عشان تشوف أو تضيف ${L.plural} التابعة له</div></div>`;
   } else {
     const items = libChildren(L.key, parentId);
     if (!items.length) {
@@ -8408,7 +8416,7 @@ function libRender() {
     ${chain ? `<div class="lib-chain">${chain}</div>` : ''}
     <div class="lib-head">
       <b>${L.ico} ${L.plural}</b>
-      <button type="button" class="btn-primary" ${needParent ? 'disabled' : ''} onclick="libOpenAdd()">➕ إضافة ${L.label}</button>
+      <button type="button" class="btn-primary" ${needParent ? 'disabled' : ''} onclick="libOpenAdd()">➕ إضافة ${escHtml(L.label)}</button>
     </div>
     ${listHtml}`;
 }
@@ -8617,7 +8625,7 @@ async function scLoadPendingReviews() {
     scRenderPendingReviews();
     scLoadPendingReviewsBadge();
   } catch(e) {
-    cont.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    cont.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -8704,7 +8712,7 @@ async function scLoadMessages() {
     scRenderMessages();
     scLoadNewMessagesBadge();
   } catch(e) {
-    cont.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`;
+    cont.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -8798,8 +8806,8 @@ async function scLoadBylaws() {
     <div style="background:var(--white);border:1px solid var(--gray-mid);border-radius:12px;padding:16px 20px;display:flex;align-items:flex-start;gap:14px;">
       <div style="width:34px;height:34px;min-width:34px;background:var(--blue-light);color:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:900;">${b.section_order}</div>
       <div style="flex:1;min-width:0;">
-        <div style="font-weight:900;color:var(--dark);margin-bottom:4px;font-size:.92rem;">${b.title}</div>
-        <div style="font-size:.78rem;color:var(--gray);line-height:1.6;white-space:pre-line;max-height:80px;overflow:hidden;text-overflow:ellipsis;">${b.content.substring(0,200)}${b.content.length>200?'...':''}</div>
+        <div style="font-weight:900;color:var(--dark);margin-bottom:4px;font-size:.92rem;">${escHtml(b.title)}</div>
+        <div style="font-size:.78rem;color:var(--gray);line-height:1.6;white-space:pre-line;max-height:80px;overflow:hidden;text-overflow:ellipsis;">${escHtml(b.content.substring(0,200))}${b.content.length>200?'...':''}</div>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
         <span style="font-size:.7rem;padding:3px 10px;border-radius:50px;background:${b.is_active?'var(--green-light)':'var(--red-light)'};color:${b.is_active?'var(--green)':'var(--red)'};font-weight:700;">${b.is_active?'✅ نشط':'❌ مخفي'}</span>
@@ -8908,7 +8916,7 @@ function sbRender() {
     return `<div style="background:var(--white);border:1.5px solid var(--gray-mid);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
       <div style="flex:1;min-width:200px;">
         <div style="font-size:1.3rem;font-weight:900;color:var(--blue)">${row.prefix || ''}${isVisits ? '<span style="color:var(--gold)">يتحدث تلقائياً</span>' : row.value}${row.suffix || ''}</div>
-        <div style="font-size:.85rem;color:var(--gray);margin-top:2px">${row.label}</div>
+        <div style="font-size:.85rem;color:var(--gray);margin-top:2px">${escHtml(row.label)}</div>
         ${isVisits ? '<div style="font-size:.75rem;color:var(--gray);margin-top:4px">⚡ يُحسب من قاعدة البيانات مباشرة</div>' : ''}
         ${isSessions ? `<div style="font-size:.75rem;color:var(--gray);margin-top:4px">⚡ يتحدّث تلقائياً = رقم ثابت (${row.base_value ?? 0}) + إجمالي الحصص الحقيقية</div>` : ''}
         ${isStudents ? `<div style="font-size:.75rem;color:var(--gray);margin-top:4px">⚡ يتحدّث تلقائياً = رقم ثابت (${row.base_value ?? 0}) + إجمالي الطلاب المسجلين فعلياً</div>` : ''}
@@ -8932,7 +8940,7 @@ function sbEditStudentsBase() {
     <div style="font-size:1.05rem;font-weight:800;margin-bottom:18px;color:var(--dark)">✏️ تعديل الرقم الثابت لإحصائية الطلاب</div>
     <div style="font-size:.82rem;color:var(--gray);margin-bottom:14px;background:var(--gray-light);padding:10px 14px;border-radius:10px">الرقم المعروض للزوار = <b>الرقم الثابت</b> اللي هتحدده هنا + <b>إجمالي الطلاب المسجلين فعليًا</b> (بيتحدّث تلقائيًا مع كل طالب جديد، ومش بيقل لو الإدارة حذفت طالب).</div>
     <div class="fg" style="margin-bottom:12px"><label>الرقم الثابت</label><input id="sb-students-base" type="number" value="${row.base_value ?? 0}" placeholder="مثال: 275" style="width:100%;padding:9px 13px;border-radius:9px;border:1.5px solid var(--gray-mid);font-family:'Cairo',sans-serif;font-size:.95rem;"></div>
-    <div class="fg" style="margin-bottom:12px"><label>النص (التسمية)</label><input id="sb-students-label" type="text" value="${row.label}" style="width:100%;padding:9px 13px;border-radius:9px;border:1.5px solid var(--gray-mid);font-family:'Cairo',sans-serif;font-size:.95rem;"></div>
+    <div class="fg" style="margin-bottom:12px"><label>النص (التسمية)</label><input id="sb-students-label" type="text" value="${escHtml(row.label)}" style="width:100%;padding:9px 13px;border-radius:9px;border:1.5px solid var(--gray-mid);font-family:'Cairo',sans-serif;font-size:.95rem;"></div>
     <div style="display:flex;gap:10px;">
       <button onclick="sbSaveStudentsBase()" style="flex:1;padding:10px;border-radius:10px;border:none;background:var(--blue);color:#fff;font-family:'Cairo',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;">💾 حفظ</button>
       <button onclick="sbCloseMdl()" style="padding:10px 18px;border-radius:10px;border:1.5px solid var(--gray-mid);background:var(--white);font-family:'Cairo',sans-serif;font-size:.95rem;cursor:pointer;">إلغاء</button>
@@ -8966,7 +8974,7 @@ function sbEditSessionsBase() {
     <div style="font-size:1.05rem;font-weight:800;margin-bottom:18px;color:var(--dark)">✏️ تعديل الرقم الثابت لإحصائية الحصص</div>
     <div style="font-size:.82rem;color:var(--gray);margin-bottom:14px;background:var(--gray-light);padding:10px 14px;border-radius:10px">الرقم المعروض للزوار = <b>الرقم الثابت</b> اللي هتحدده هنا + <b>إجمالي الحصص الحقيقية</b> المُسجّلة في المنصة (بيتحدّث تلقائيًا مع كل حصة جديدة، ومش بيقل لو المعلم حذف حصص).</div>
     <div class="fg" style="margin-bottom:12px"><label>الرقم الثابت</label><input id="sb-sessions-base" type="number" value="${row.base_value ?? 0}" placeholder="مثال: 3000" style="width:100%;padding:9px 13px;border-radius:9px;border:1.5px solid var(--gray-mid);font-family:'Cairo',sans-serif;font-size:.95rem;"></div>
-    <div class="fg" style="margin-bottom:12px"><label>النص (التسمية)</label><input id="sb-sessions-label" type="text" value="${row.label}" style="width:100%;padding:9px 13px;border-radius:9px;border:1.5px solid var(--gray-mid);font-family:'Cairo',sans-serif;font-size:.95rem;"></div>
+    <div class="fg" style="margin-bottom:12px"><label>النص (التسمية)</label><input id="sb-sessions-label" type="text" value="${escHtml(row.label)}" style="width:100%;padding:9px 13px;border-radius:9px;border:1.5px solid var(--gray-mid);font-family:'Cairo',sans-serif;font-size:.95rem;"></div>
     <div style="display:flex;gap:10px;">
       <button onclick="sbSaveSessionsBase()" style="flex:1;padding:10px;border-radius:10px;border:none;background:var(--blue);color:#fff;font-family:'Cairo',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;">💾 حفظ</button>
       <button onclick="sbCloseMdl()" style="padding:10px 18px;border-radius:10px;border:1.5px solid var(--gray-mid);background:var(--white);font-family:'Cairo',sans-serif;font-size:.95rem;cursor:pointer;">إلغاء</button>
@@ -9027,7 +9035,7 @@ function sbEdit(id) {
   document.getElementById('sb-mdl-body').innerHTML = `
     <div style="font-size:1.05rem;font-weight:800;margin-bottom:18px;color:var(--dark)">✏️ تعديل الإحصائية</div>
     <div class="fg" style="margin-bottom:12px"><label>القيمة (الرقم)</label><input id="sb-val" type="text" value="${row.value}" placeholder="مثال: 1000" style="width:100%;padding:9px 13px;border-radius:9px;border:1.5px solid var(--gray-mid);font-family:'Cairo',sans-serif;font-size:.95rem;"></div>
-    <div class="fg" style="margin-bottom:12px"><label>النص (التسمية)</label><input id="sb-label" type="text" value="${row.label}" placeholder="مثال: طالب مسجل" style="width:100%;padding:9px 13px;border-radius:9px;border:1.5px solid var(--gray-mid);font-family:'Cairo',sans-serif;font-size:.95rem;"></div>
+    <div class="fg" style="margin-bottom:12px"><label>النص (التسمية)</label><input id="sb-label" type="text" value="${escHtml(row.label)}" placeholder="مثال: طالب مسجل" style="width:100%;padding:9px 13px;border-radius:9px;border:1.5px solid var(--gray-mid);font-family:'Cairo',sans-serif;font-size:.95rem;"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px">
       <div class="fg"><label>بادئة (قبل الرقم)</label><input id="sb-prefix" type="text" value="${row.prefix || ''}" placeholder="مثال: +" style="width:100%;padding:9px 13px;border-radius:9px;border:1.5px solid var(--gray-mid);font-family:'Cairo',sans-serif;font-size:.95rem;"></div>
       <div class="fg"><label>لاحقة (بعد الرقم)</label><input id="sb-suffix" type="text" value="${row.suffix || ''}" placeholder="مثال: %" style="width:100%;padding:9px 13px;border-radius:9px;border:1.5px solid var(--gray-mid);font-family:'Cairo',sans-serif;font-size:.95rem;"></div>
@@ -9133,7 +9141,7 @@ function scRenderNavItems() {
       <span class="sc-drag-handle">⠿</span>
       <span class="sc-row-icon">${n.icon || '🔗'}</span>
       <div style="flex:1;min-width:0;">
-        <div class="sc-row-label">${n.label || '—'}</div>
+        <div class="sc-row-label">${escHtml(n.label || '—')}</div>
         <div class="sc-row-href">${n.href || ''}</div>
       </div>
       <span class="sc-color-dot" style="background:${SC_COLOR_HEX[n.color || '']}" title="لون الرابط"></span>
@@ -9224,7 +9232,7 @@ async function scSaveNavItems() {
     if (error) throw error;
     msg.innerHTML = '<div class="msg-ok">✅ تم حفظ شريط التنقل بنجاح — التغييرات ظاهرة على الموقع فوراً</div>';
     toast('✅ تم حفظ شريط التنقل');
-  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`; }
+  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`; }
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -9286,7 +9294,7 @@ async function heroSaveText() {
     if (error) throw error;
     msg.innerHTML = '<div class="msg-ok">✅ تم حفظ نصوص الهيرو بنجاح</div>';
     toast('✅ تم حفظ نصوص الهيرو');
-  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`; }
+  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`; }
 }
 
 async function heroUploadImage(input) {
@@ -9306,7 +9314,7 @@ async function heroUploadImage(input) {
     if (saveErr) throw saveErr;
     msgEl.innerHTML = '<span style="color:var(--green);font-weight:700;">✅ تم رفع الصورة وحفظها</span>';
     toast('✅ تم تحديث صورة الهيرو');
-  } catch(e) { msgEl.innerHTML = `<span style="color:#e11d48;font-weight:700;">❌ ${e.message}</span>`; }
+  } catch(e) { msgEl.innerHTML = `<span style="color:#e11d48;font-weight:700;">❌ ${escHtml(e.message)}</span>`; }
 }
 
 function renderHeroButtons() {
@@ -9319,7 +9327,7 @@ function renderHeroButtons() {
       <span class="sc-drag-handle">⠿</span>
       <span class="sc-row-icon">${b.icon || '🔗'}</span>
       <div style="flex:1;min-width:0;">
-        <div class="sc-row-label">${b.label || '—'}</div>
+        <div class="sc-row-label">${escHtml(b.label || '—')}</div>
         <div class="sc-row-href">${b.href || ''} · ${HERO_STYLE_LABEL[b.style] || b.style || ''}</div>
       </div>
       <label class="sc-toggle" title="${b.visible === false ? 'مخفي' : 'ظاهر'}">
@@ -9410,7 +9418,7 @@ async function heroSaveButtons() {
     if (error) throw error;
     msg.innerHTML = '<div class="msg-ok">✅ تم حفظ أزرار الهيرو بنجاح</div>';
     toast('✅ تم حفظ أزرار الهيرو');
-  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${e.message}</div>`; }
+  } catch(e) { msg.innerHTML = `<div class="msg-err">❌ ${escHtml(e.message)}</div>`; }
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -9717,7 +9725,7 @@ async function loadCommCenter() {
     renderCommTable();
   } catch(e) {
     document.getElementById('comm-tbody').innerHTML =
-      `<tr><td colspan="6" style="text-align:center;color:var(--danger);padding:20px">خطأ: ${e.message}</td></tr>`;
+      `<tr><td colspan="6" style="text-align:center;color:var(--danger);padding:20px">خطأ: ${escHtml(e.message)}</td></tr>`;
   }
 
   // ── أكثر المعلمين تواصلاً ──
@@ -9760,11 +9768,11 @@ async function loadCommTopUsers(role, elId) {
       <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)">
         <div style="width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</div>
         <div class="u-av" style="width:30px;height:30px;font-size:.72rem;flex-shrink:0">${(profilesMap[uid]?.full_name||'?').charAt(0)}</div>
-        <div style="flex:1;font-size:.84rem;font-weight:700">${profilesMap[uid]?.full_name||'—'}</div>
+        <div style="flex:1;font-size:.84rem;font-weight:700">${escHtml(profilesMap[uid]?.full_name||'—')}</div>
         <div style="background:var(--primary-light);color:var(--primary);padding:2px 10px;border-radius:20px;font-size:.75rem;font-weight:700">${cnt} رسالة</div>
       </div>`).join('');
   } catch(e) {
-    el.innerHTML = `<div style="padding:12px;color:var(--danger);font-size:.8rem">خطأ: ${e.message}</div>`;
+    el.innerHTML = `<div style="padding:12px;color:var(--danger);font-size:.8rem">خطأ: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -9859,7 +9867,7 @@ async function loadReportsList() {
     }
     tb.innerHTML = list.map(r => `
       <tr>
-        <td><div class="u-info"><div class="u-av">${(r.reporter?.full_name||'?').charAt(0)}</div><div class="u-name">${r.reporter?.full_name || '—'}</div></div></td>
+        <td><div class="u-info"><div class="u-av">${(r.reporter?.full_name||'?').charAt(0)}</div><div class="u-name">${escHtml(r.reporter?.full_name || '—')}</div></div></td>
         <td style="font-size:.84rem">${escHtml(r.reason || '—')}</td>
         <td style="font-size:.78rem;color:var(--text-muted);max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.conversations?.last_message || '—'}</td>
         <td style="font-size:.8rem">${fmtDateAdmin(r.created_at)}</td>
@@ -9879,7 +9887,7 @@ async function loadReportsList() {
         </td>
       </tr>`).join('');
   } catch(e) {
-    tb.innerHTML = `<tr><td colspan="6" style="color:var(--danger);padding:16px">خطأ: ${e.message}</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="6" style="color:var(--danger);padding:16px">خطأ: ${escHtml(e.message)}</td></tr>`;
   }
 }
 

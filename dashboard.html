@@ -10,6 +10,13 @@
 <!-- ══ Security Headers ══ -->
 <meta http-equiv="Referrer-Policy" content="no-referrer">
 <title>أكاديمية سليم | لوحة التحكم</title>
+<script>
+// ── حماية من XSS: تهريب النصوص قبل وضعها في HTML ──
+function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// نص داخل '...' في onclick="..."
+function _ja(s){return _h(String(s ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,'\\n'));}
+</script>
+<meta name="robots" content="noindex, nofollow">
 <!-- ═══ PWA — Progressive Web App ═══ -->
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#1A56DB">
@@ -1117,7 +1124,7 @@ async function handleLogin(e) {
   btn.disabled = true; btn.textContent = '⏳ جاري الدخول...';
   const { error } = await sb.auth.signInWithPassword({ email, password: pw });
   btn.disabled = false; btn.textContent = 'تسجيل الدخول';
-  if (error) showMsg(`<div class="auth-err">⚠️ ${mapAuthErr(error.message)}</div>`);
+  if (error) showMsg(`<div class="auth-err">⚠️ ${_h(mapAuthErr(error.message))}</div>`);
   // onAuthStateChange will handle the rest
 }
 
@@ -1134,7 +1141,7 @@ async function handleSignup(e) {
   btn.disabled = true; btn.textContent = '⏳ جاري الإنشاء...';
   const { error } = await sb.auth.signUp({ email, password: pw, options: { data: { full_name: name } } });
   btn.disabled = false; btn.textContent = 'إنشاء الحساب';
-  if (error) showMsg(`<div class="auth-err">⚠️ ${mapAuthErr(error.message)}</div>`);
+  if (error) showMsg(`<div class="auth-err">⚠️ ${_h(mapAuthErr(error.message))}</div>`);
   else showMsg('<div class="auth-ok">✅ تم إنشاء حسابك! تحقق من بريدك الإلكتروني.</div>');
 }
 
@@ -1809,7 +1816,7 @@ function renderNotifPanel() {
         <div class="notif-item">
           <div style="font-size:1.2rem;flex-shrink:0">${n.icon}</div>
           <div>
-            <div style="font-size:.82rem;color:var(--dark);line-height:1.5">${n.text}</div>
+            <div style="font-size:.82rem;color:var(--dark);line-height:1.5">${_h(n.text)}</div>
             <div style="font-size:.72rem;color:var(--gray);margin-top:2px">${timeAgo(n.created_at)}</div>
           </div>
         </div>`).join('');
@@ -1966,7 +1973,7 @@ function home() {
         const style   = getSubjectStyle(subName, idx);
         return `
         <div class="hs-card ${style.color}"
-             onclick="openHomeworkSubject('${tid}','${gid}','${subName.replace(/'/g,"\\'").replace(/"/g,'&quot;')}','${teacher.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">
+             onclick="openHomeworkSubject('${tid}','${gid}','${_ja(subName)}','${_ja(teacher)}')">
           <div>
             <div class="hs-name">${subName}</div>
             <div class="hs-teacher">👨‍🏫 ${teacher || 'المعلم'}</div>
@@ -2017,7 +2024,7 @@ function home() {
           : STATE.activity.map(a => `
             <div class="activity-item">
               <div class="activity-dot ${a.type==='success'?'dot-green':a.type==='warning'?'dot-gold':'dot-blue'}"></div>
-              <div><div class="activity-text">${a.text}</div><div class="activity-time">${timeAgo(a.created_at)}</div></div>
+              <div><div class="activity-text">${_h(a.text)}</div><div class="activity-time">${timeAgo(a.created_at)}</div></div>
             </div>`).join('')}
       </div>
     </div>`;
@@ -2194,7 +2201,7 @@ function renderStudentSchedule() {
   html += `</tr></thead><tbody>`;
 
   DAYS.forEach(d => {
-    html += `<tr><td class="std-day">${d.name}</td>`;
+    html += `<tr><td class="std-day">${_h(d.name)}</td>`;
     hourRange.forEach(h => {
       const s = lookup[d.idx][h];
       if (!s) {
@@ -2205,7 +2212,7 @@ function renderStudentSchedule() {
         const c       = colorMap[subj];
         const dur     = s.duration_min || 60;
         html += `<td style="padding:4px">
-          <div class="stu-sched-cell" style="background:${c.bg};color:${c.text};border-color:${c.border}" title="${subj} · ${teacher} · ${formatTime(s.scheduled_at)} (${dur} دقيقة)">
+          <div class="stu-sched-cell" style="background:${c.bg};color:${_h(c.text)};border-color:${c.border}" title="${subj} · ${teacher} · ${formatTime(s.scheduled_at)} (${dur} دقيقة)">
             <div class="stu-sched-cell-subj">📚 ${subj}</div>
             <div class="stu-sched-cell-teacher">👨‍🏫 ${teacher}</div>
             <div class="stu-sched-cell-time">${formatTime(s.scheduled_at)} · ${dur}د</div>
@@ -2224,7 +2231,7 @@ function renderStudentSchedule() {
   usedKeys.forEach(key => {
     const c   = colorMap[key];
     const rep = actSess.find(x => (x.subject || x.subject_name || '_') === key);
-    html += `<span class="stu-legend-item" style="background:${c.bg};color:${c.text};border-color:${c.border}">📚 ${key}<span style="opacity:.7;font-size:.65rem"> · 👨‍🏫 ${rep?.teacher_name||'—'}</span></span>`;
+    html += `<span class="stu-legend-item" style="background:${c.bg};color:${_h(c.text)};border-color:${c.border}">📚 ${key}<span style="opacity:.7;font-size:.65rem"> · 👨‍🏫 ${_h(rep?.teacher_name||'—')}</span></span>`;
   });
   html += `</div>`;
 
@@ -2358,7 +2365,7 @@ function subscription() {
         <div style="display:flex;align-items:center;gap:10px">
           <div style="width:46px;height:46px;border-radius:12px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0">📚</div>
           <div>
-            <div style="font-size:1rem;font-weight:900;color:var(--dark)">${req.subject}</div>
+            <div style="font-size:1rem;font-weight:900;color:var(--dark)">${_h(req.subject)}</div>
             <div style="font-size:.78rem;color:var(--gray);margin-top:2px">${req.grade || ''} ${req.session_type ? '· ' + req.session_type : ''}</div>
           </div>
         </div>
@@ -2480,7 +2487,7 @@ function subjectMaterials() {
   const videosHTML = videos.length === 0
     ? `<div class="empty-box"><div class="ei">🎬</div><div class="et">لا توجد فيديوهات بعد</div><div class="ed">سيضيف المعلم الفيديوهات قريباً</div></div>`
     : `<div class="mat-video-grid">${videos.map((v, i) => `
-        <div class="mat-video-card" onclick="playVideoById('${v.id}','${v.title.replace(/'/g,"\\'")}')">
+        <div class="mat-video-card" onclick="playVideoById('${v.id}','${_ja(v.title)}')">
           <div class="mat-video-thumb">
             <span class="mat-video-num">فيديو ${i+1}</span>
             ${v.is_free ? '<span class="mat-free-badge">مجاني</span>' : ''}
@@ -2488,7 +2495,7 @@ function subjectMaterials() {
           </div>
           <div class="mat-video-body">
             ${v.note ? `<div class="mat-note">${v.note}</div>` : ''}
-            <div class="mat-title">${v.title}</div>
+            <div class="mat-title">${_h(v.title)}</div>
             <div class="mat-meta">
               <span>📅 ${new Date(v.created_at).toLocaleDateString('ar-EG')}</span>
               ${v.file_size ? `<span>· ${formatSize(v.file_size)}</span>` : ''}
@@ -2506,7 +2513,7 @@ function subjectMaterials() {
           <div style="display:flex;align-items:flex-start;gap:12px">
             <div class="mat-file-icon-big">${getFileIcon(f.file_name||f.title)}</div>
             <div style="flex:1;min-width:0">
-              <div class="mat-title">${f.title}</div>
+              <div class="mat-title">${_h(f.title)}</div>
               <div class="mat-meta" style="margin-top:4px">📅 ${new Date(f.created_at).toLocaleDateString('ar-EG')}</div>
             </div>
           </div>
@@ -2519,7 +2526,7 @@ function subjectMaterials() {
   return `
     <div class="mat-hero">
       <button class="mat-hero-back" onclick="goTo('courses')">← العودة للكورسات</button>
-      <div class="mat-hero-title">📚 ${subj.subject_name || 'محتوى المادة'}</div>
+      <div class="mat-hero-title">📚 ${_h(subj.subject_name || 'محتوى المادة')}</div>
       <div class="mat-hero-sub">اختر نوع المحتوى الذي تريد الاطلاع عليه</div>
       <div class="mat-stats-row">
         <div class="mat-stat-pill">🎬 ${videos.length} فيديو</div>
@@ -2566,8 +2573,8 @@ function settings() {
       <div class="settings-body">
         <form id="profile-form">
           <div class="settings-row">
-            <div class="settings-group"><label>الاسم الكامل</label><input type="text" id="s-name" value="${p.full_name||''}" placeholder="اسمك الكامل"></div>
-            <div class="settings-group"><label>رقم الهاتف</label><input type="tel" id="s-phone" value="${p.phone||''}" placeholder="05XXXXXXXX"></div>
+            <div class="settings-group"><label>الاسم الكامل</label><input type="text" id="s-name" value="${_h(p.full_name||'')}" placeholder="اسمك الكامل"></div>
+            <div class="settings-group"><label>رقم الهاتف</label><input type="tel" id="s-phone" value="${_h(p.phone||'')}" placeholder="05XXXXXXXX"></div>
           </div>
           <div class="settings-row">
             <div class="settings-group"><label>المرحلة الدراسية</label><input type="text" id="s-grade" value="${p.grade||''}" placeholder="الثانوية العامة"></div>
@@ -2613,7 +2620,7 @@ function bindSettings() {
     btn.disabled = false; btn.textContent = '💾 حفظ التغييرات';
     if (!error) { STATE.profile = { ...STATE.profile, ...updates }; updateHeaderUI(); }
     document.getElementById('save-msg').innerHTML = error
-      ? `<div class="toast-err">❌ ${error.message}</div>`
+      ? `<div class="toast-err">❌ ${_h(error.message)}</div>`
       : `<div class="toast-ok">✅ تم حفظ بياناتك بنجاح</div>`;
   });
 
@@ -2629,7 +2636,7 @@ function bindSettings() {
     const { error } = await sb.auth.updateUser({ password: nw });
     btn.disabled = false; btn.textContent = '🔒 تغيير كلمة المرور';
     msg.innerHTML = error
-      ? `<div class="toast-err">❌ ${mapAuthErr(error.message)}</div>`
+      ? `<div class="toast-err">❌ ${_h(mapAuthErr(error.message))}</div>`
       : `<div class="toast-ok">✅ تم تغيير كلمة المرور بنجاح</div>`;
     if (!error) { document.getElementById('pw-new').value = ''; document.getElementById('pw-confirm').value = ''; }
   });
@@ -2846,7 +2853,7 @@ function renderSessionItem(s) {
         <div class="session-hour" style="${txStyle}">${formatTime(s.scheduled_at)}</div>
       </div>
       <div class="session-info">
-        <div class="session-subj">${s.subject}</div>
+        <div class="session-subj">${_h(s.subject)}</div>
         <div class="session-teacher">👨‍🏫 ${teacherDisplay}</div>
         ${cd}
       </div>
@@ -2876,7 +2883,7 @@ function renderCourseItem(e) {
     <div class="course-item">
       <div class="course-thumb" style="background:${c.icon_bg||'#EBF5FF'}">${c.icon||'📚'}</div>
       <div class="course-info">
-        <div class="course-name">${c.name||'—'}</div>
+        <div class="course-name">${_h(c.name||'—')}</div>
         ${metaLine ? `<div class="course-meta">${metaLine}</div>` : ''}
         ${sessBadge}
         <div class="pw">
@@ -2884,7 +2891,7 @@ function renderCourseItem(e) {
           <div class="pp" style="color:${pgColor(p)}">${p}%</div>
         </div>
       </div>
-      <button class="btn-continue" onclick="openSubjectMaterials('${e.teacher_id}','${e.grade_id}','${c.name}')">استكمال</button>
+      <button class="btn-continue" onclick="openSubjectMaterials('${e.teacher_id}','${e.grade_id}','${_ja(c.name)}')">استكمال</button>
     </div>`;
 }
 
@@ -3113,8 +3120,8 @@ async function loadStudentExams() {
         <div style="display:flex;align-items:center;gap:12px">
           <div style="width:48px;height:48px;border-radius:12px;background:${done?'var(--green-light)':'var(--blue-light)'};display:flex;align-items:center;justify-content:center;font-size:1.3rem">${done?'✅':'📝'}</div>
           <div>
-            <div style="font-weight:900;font-size:.95rem">${ex.title}</div>
-            <div style="font-size:.78rem;color:var(--gray)">${ex.subject}${ex.grade?' · '+ex.grade:''} · ${ex.duration} دقيقة</div>
+            <div style="font-weight:900;font-size:.95rem">${_h(ex.title)}</div>
+            <div style="font-size:.78rem;color:var(--gray)">${_h(ex.subject)}${ex.grade?' · '+ex.grade:''} · ${ex.duration} دقيقة</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:10px">
@@ -3122,7 +3129,7 @@ async function loadStudentExams() {
         </div>
       </div>`;
     }).join('');
-  } catch(e) { el.innerHTML = `<p style="color:var(--red)">خطأ: ${e.message}</p>`; }
+  } catch(e) { el.innerHTML = `<p style="color:var(--red)">خطأ: ${_h(e.message)}</p>`; }
 }
 
 async function loadMyResults() {
@@ -3194,8 +3201,8 @@ async function loadMyResults() {
           <div style="display:flex;align-items:center;gap:12px">
             <div style="font-size:2rem">${icon}</div>
             <div>
-              <div style="font-weight:900;font-size:.95rem">${ex.title}</div>
-              <div style="font-size:.78rem;color:var(--gray)">${ex.subject} · ${new Date(r.submitted_at).toLocaleDateString('ar-EG')} · ${Math.floor(r.time_spent/60)}د</div>
+              <div style="font-weight:900;font-size:.95rem">${_h(ex.title)}</div>
+              <div style="font-size:.78rem;color:var(--gray)">${_h(ex.subject)} · ${new Date(r.submitted_at).toLocaleDateString('ar-EG')} · ${Math.floor(r.time_spent/60)}د</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:12px">
@@ -3206,7 +3213,7 @@ async function loadMyResults() {
         ${detailsHtml}
       </div>`;
     }).join('');
-  } catch(e) { el.innerHTML = `<p style="color:var(--red)">خطأ: ${e.message}</p>`; }
+  } catch(e) { el.innerHTML = `<p style="color:var(--red)">خطأ: ${_h(e.message)}</p>`; }
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -3263,7 +3270,7 @@ function homework() {
         return `
         <div class="hs-card ${style.color}"
              style="flex:unset"
-             onclick="openHomeworkSubject('${tid}','${gid}','${subName.replace(/'/g,"\\'").replace(/"/g,'&quot;')}','${teacher.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">
+             onclick="openHomeworkSubject('${tid}','${gid}','${_ja(subName)}','${_ja(teacher)}')">
           <div>
             <div class="hs-name">${subName}</div>
             <div class="hs-teacher">👨‍🏫 ${teacher || 'المعلم'}</div>
@@ -3329,7 +3336,7 @@ function homeworkSubject() {
           return `
           <div class="hw-unit-wrap">
             <div class="hw-unit-header">
-              <span class="hw-unit-title">📋 ${unit.title}</span>
+              <span class="hw-unit-title">📋 ${_h(unit.title)}</span>
               <span class="hw-unit-progress" style="background:#F5F3FF;color:#7C3AED;border:1px solid #DDD6FE">✍️ مقالي</span>
             </div>
             <div style="padding:16px 4px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
@@ -3342,7 +3349,7 @@ function homeworkSubject() {
                 </a>` : ''}
               <button class="hw-action-btn ${hasSubmit ? 'hw-btn-review' : 'hw-btn-start'}"
                 style="background:${hasSubmit ? 'linear-gradient(135deg,#0891B2,#06B6D4)' : 'linear-gradient(135deg,#7C3AED,#A855F7)'}"
-                onclick="openEssaySubmit('${unit.id}','${unit.title.replace(/'/g,"\\'")}','${unit.media_url||''}')">
+                onclick="openEssaySubmit('${unit.id}','${_ja(unit.title)}','${unit.media_url||''}')">
                 ${hasSubmit ? '✏️ تعديل إجابتي' : '📤 رفع إجابتي'}
               </button>
               ${isGraded ? `
@@ -3366,7 +3373,7 @@ function homeworkSubject() {
           return `
           <div class="hw-unit-wrap">
             <div class="hw-unit-header">
-              <span class="hw-unit-title">☑️ ${unit.title}</span>
+              <span class="hw-unit-title">☑️ ${_h(unit.title)}</span>
               <span class="hw-unit-progress" style="background:var(--blue-light);color:var(--blue);border:1px solid #BFDBFE">PDF اختياري</span>
             </div>
             <div style="padding:16px 4px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
@@ -3378,8 +3385,8 @@ function homeworkSubject() {
                   📄 فتح ملف الأسئلة
                 </a>` : ''}
               ${lesson ? (isDone
-                ? `<button class="hw-action-btn hw-btn-review" onclick="openLessonQuiz('${lesson.id}','${lesson.title.replace(/'/g,"\\'")}',true)">👁 مراجعة إجاباتي</button>`
-                : `<button class="hw-action-btn hw-btn-start" onclick="openLessonQuiz('${lesson.id}','${lesson.title.replace(/'/g,"\\'")}',false)">▶ أدخل إجاباتي</button>`
+                ? `<button class="hw-action-btn hw-btn-review" onclick="openLessonQuiz('${lesson.id}','${_ja(lesson.title)}',true)">👁 مراجعة إجاباتي</button>`
+                : `<button class="hw-action-btn hw-btn-start" onclick="openLessonQuiz('${lesson.id}','${_ja(lesson.title)}',false)">▶ أدخل إجاباتي</button>`
               ) : ''}
               ${isDone ? `<span style="color:var(--green);font-weight:700;font-size:.85rem">✅ ${Math.round(att.score_pct)}%</span>` : ''}
             </div>
@@ -3398,8 +3405,8 @@ function homeworkSubject() {
               const numLabel  = lesson.lesson_number != null ? `${lesson.lesson_number}.` : '';
 
               const actionBtn = isDone
-                ? `<button class="hw-action-btn hw-btn-review" onclick="openLessonQuiz('${lesson.id}','${lesson.title.replace(/'/g,"\\'")}',true)">👁 مراجعة</button>`
-                : `<button class="hw-action-btn hw-btn-start" onclick="openLessonQuiz('${lesson.id}','${lesson.title.replace(/'/g,"\\'")}',false)">▶ ابدأ</button>`;
+                ? `<button class="hw-action-btn hw-btn-review" onclick="openLessonQuiz('${lesson.id}','${_ja(lesson.title)}',true)">👁 مراجعة</button>`
+                : `<button class="hw-action-btn hw-btn-start" onclick="openLessonQuiz('${lesson.id}','${_ja(lesson.title)}',false)">▶ ابدأ</button>`;
 
               return `
               <div class="hw-lesson-card">
@@ -3408,8 +3415,8 @@ function homeworkSubject() {
                   <div class="hw-score-pct">${isDone ? Math.round(pct) + '%' : '0%'}</div>
                 </div>
                 <div class="hw-card-body">
-                  <span class="hw-lesson-num">${numLabel} ${lesson.title.substring(0,25)}${lesson.title.length > 25 ? '...' : ''}</span>
-                  <div class="hw-lesson-title">${lesson.title}</div>
+                  <span class="hw-lesson-num">${numLabel} ${_h(lesson.title.substring(0,25))}${lesson.title.length > 25 ? '...' : ''}</span>
+                  <div class="hw-lesson-title">${_h(lesson.title)}</div>
                   ${actionBtn}
                 </div>
               </div>`;
@@ -3418,7 +3425,7 @@ function homeworkSubject() {
         return `
         <div class="hw-unit-wrap">
           <div class="hw-unit-header">
-            <span class="hw-unit-title">📦 ${unit.title}</span>
+            <span class="hw-unit-title">📦 ${_h(unit.title)}</span>
             <span class="hw-unit-progress">✅ ${doneLess}/${totalLess} انتهى</span>
           </div>
           <div class="hw-lessons-grid">${lessonsHTML}</div>
@@ -3428,7 +3435,7 @@ function homeworkSubject() {
   return `
     <button class="hw-back-btn" onclick="goTo('homework')">← العودة لواجباتي</button>
     <div class="hw-subject-hero">
-      <div class="hw-hero-title">✏️ ${subj.subject_name || 'الواجبات'}</div>
+      <div class="hw-hero-title">✏️ ${_h(subj.subject_name || 'الواجبات')}</div>
       <div class="hw-hero-sub">${subj.teacher_name ? '👨‍🏫 ' + subj.teacher_name : 'واجبات المادة'}</div>
     </div>
     <div id="hw-units-container">${unitsHTML}</div>
@@ -3548,7 +3555,7 @@ async function loadHomeworkSubjectData() {
 
   } catch(err) {
     const c = document.getElementById('hw-units-container');
-    if (c) c.innerHTML = `<div class="err-box">⚠️ خطأ: ${err.message}</div>`;
+    if (c) c.innerHTML = `<div class="err-box">⚠️ خطأ: ${_h(err.message)}</div>`;
   }
 }
 
@@ -3617,7 +3624,7 @@ async function openLessonQuiz(lessonId, lessonTitle, reviewMode) {
       <div style="text-align:center;padding:30px">
         <div style="font-size:2rem;margin-bottom:12px">⚠️</div>
         <div style="font-weight:700;color:var(--red);margin-bottom:16px">خطأ في تحميل الأسئلة</div>
-        <div style="font-size:.85rem;color:var(--gray);margin-bottom:20px">${err.message}</div>
+        <div style="font-size:.85rem;color:var(--gray);margin-bottom:20px">${_h(err.message)}</div>
         <button class="hw-quiz-close" onclick="closeQuiz()">إغلاق</button>
       </div>`;
   }
@@ -3695,7 +3702,7 @@ function renderQuizQuestion() {
 
   box.innerHTML = `
     <div class="hw-quiz-header">
-      <div class="hw-quiz-title">✏️ ${STATE.quizLesson.title}</div>
+      <div class="hw-quiz-title">✏️ ${_h(STATE.quizLesson.title)}</div>
       <button class="hw-quiz-close" onclick="closeQuiz()">✕ ${isReview ? 'إغلاق' : 'إنهاء'}</button>
     </div>
     ${q.image_url ? `<img src="${q.image_url}" class="hw-q-image" alt="صورة السؤال">` : ''}
@@ -4583,7 +4590,7 @@ async function openSubDetailModal(reqId) {
       <div style="background:var(--blue-light);border-radius:10px;padding:14px;margin-bottom:14px">
         <div style="font-size:.72rem;font-weight:700;color:var(--blue);margin-bottom:8px">📚 معلومات المادة</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div><div style="font-size:.68rem;color:var(--gray)">المادة</div><div style="font-size:.88rem;font-weight:700;color:var(--dark)">${req.subject || '—'}</div></div>
+          <div><div style="font-size:.68rem;color:var(--gray)">المادة</div><div style="font-size:.88rem;font-weight:700;color:var(--dark)">${_h(req.subject || '—')}</div></div>
           <div><div style="font-size:.68rem;color:var(--gray)">الصف</div><div style="font-size:.88rem;font-weight:700;color:var(--dark)">${req.grade || '—'}</div></div>
           <div><div style="font-size:.68rem;color:var(--gray)">نوع الحصة</div><div style="font-size:.88rem;font-weight:700;color:var(--dark)">${req.session_type || '—'}</div></div>
           <div><div style="font-size:.68rem;color:var(--gray)">الأيام</div><div style="font-size:.84rem;font-weight:600;color:var(--dark)">${req.days_info || '—'}</div></div>
@@ -4642,7 +4649,7 @@ async function openSubDetailModal(reqId) {
       </div>`;
 
   } catch(e) {
-    body.innerHTML = `<div style="text-align:center;padding:24px;color:var(--red);font-size:.85rem">❌ خطأ في تحميل التفاصيل: ${e.message}</div>`;
+    body.innerHTML = `<div style="text-align:center;padding:24px;color:var(--red);font-size:.85rem">❌ خطأ في تحميل التفاصيل: ${_h(e.message)}</div>`;
   }
 }
 </script>

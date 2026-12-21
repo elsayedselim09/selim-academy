@@ -10,6 +10,13 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta http-equiv="Referrer-Policy" content="no-referrer">
 <title>أكاديمية سليم | مركز الرسائل</title>
+<script>
+// ── حماية من XSS: تهريب النصوص قبل وضعها في HTML ──
+function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// نص داخل '...' في onclick="..."
+function _ja(s){return _h(String(s ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,'\\n'));}
+</script>
+<meta name="robots" content="noindex, nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <style>
@@ -615,19 +622,19 @@ function renderConvList() {
   el.innerHTML = list.map(c => `
     <div class="conv-item ${C.activeConv?.id === c.id ? 'active' : ''}" onclick="openConv('${c.id}')">
       <div class="av-wrap">
-        <div class="av ${c.avClass}" style="${c.type==='group'?'font-size:1rem':''}">${c.avatarLetter}</div>
+        <div class="av ${c.avClass}" style="${c.type==='group'?'font-size:1rem':''}">${_h(c.avatarLetter)}</div>
         <div class="${c.statusClass}"></div>
       </div>
       <div class="c-body">
         <div class="c-row1">
-          <div class="c-name">${c.displayName}</div>
+          <div class="c-name">${_h(c.displayName)}</div>
           <div class="c-time">${c.lastTime}</div>
         </div>
         ${c.type==='group' ? `<span class="type-badge tb-group">مجموعة</span>` : ''}
         ${c.type==='auto'  ? `<span class="type-badge tb-auto">تنبيه آلي</span>` : ''}
         ${c.type==='report'? `<span class="type-badge tb-report">🚩 بلاغ</span>` : ''}
         <div class="c-row2">
-          <div class="c-last ${c.unread ? 'unread' : ''}">${c.lastMsg || 'ابدأ المحادثة'}</div>
+          <div class="c-last ${c.unread ? 'unread' : ''}">${_h(c.lastMsg || 'ابدأ المحادثة')}</div>
           ${c.unread ? `<span class="unread-b">${c.unread}</span>` : ''}
         </div>
       </div>
@@ -779,9 +786,9 @@ function renderMessages() {
     }
 
     // System message
-    if (m.type === 'system') { html += `<div class="sys-msg">${m.content}</div>`; return; }
+    if (m.type === 'system') { html += `<div class="sys-msg">${_h(m.content)}</div>`; return; }
     // Auto message
-    if (m.type === 'auto')   { html += `<div class="auto-bub"><div class="auto-label">تنبيه آلي</div><div class="auto-text">${m.content}</div></div>`; return; }
+    if (m.type === 'auto')   { html += `<div class="auto-bub"><div class="auto-label">تنبيه آلي</div><div class="auto-text">${_h(m.content)}</div></div>`; return; }
 
     // وضع المراقبة: admin/supervisor بيشوف المحادثة من بره
     // المعلم على اليمين، الطالب على اليسار
@@ -800,13 +807,13 @@ function renderMessages() {
 
     // Group: show name above bubble for non-me
     const nameTag = (!isMe && C.activeConv?.type === 'group')
-      ? `<div style="font-size:.7rem;font-weight:700;color:var(--teal);margin-bottom:2px">${name}</div>` : '';
+      ? `<div style="font-size:.7rem;font-weight:700;color:var(--teal);margin-bottom:2px">${_h(name)}</div>` : '';
 
     let bubbleContent = '';
     const bubbleCls = (m.file_type === 'image' || m.file_type === 'audio') ? 'bubble mb' : 'bubble';
 
     if (m.file_type === 'image') {
-      bubbleContent = `${nameTag}<img class="m-img" src="${m.file_url}" alt="صورة" onclick="openImg('${m.file_url}')">${footer(m, isMe)}`;
+      bubbleContent = `${nameTag}<img class="m-img" src="${_h(_u(m.file_url))}" alt="صورة" loading="lazy" data-src="${_h(_u(m.file_url))}" onclick="openImg(this.dataset.src)">${footer(m, isMe)}`;
     } else if (m.file_type === 'audio') {
       bubbleContent = `${nameTag}${audioPlayer(m)}${footer(m, isMe)}`;
     } else if (m.file_type && m.file_type !== 'text') {
@@ -817,7 +824,7 @@ function renderMessages() {
 
     html += `
       <div class="msg-row ${rowCls}" data-msg-id="${m.id}">
-        ${!isMe ? `<div class="msg-av-sm av ${avCls}">${letter}</div>` : ''}
+        ${!isMe ? `<div class="msg-av-sm av ${avCls}">${_h(letter)}</div>` : ''}
         <div class="${bubbleCls}">${bubbleContent}</div>
         ${isMe ? '<div style="width:6px"></div>' : ''}
       </div>`;
@@ -844,11 +851,11 @@ function fileCard(m) {
   const icons = { pdf:'fi-pdf 📕', word:'fi-word 📘', excel:'fi-excel 📗', video:'fi-video 🎬' };
   const ic  = icons[m.file_type] || 'fi-pdf 📎';
   const [cls, emoji] = ic.split(' ');
-  return `<div class="m-file"><div class="f-icon ${cls}">${emoji}</div><div style="flex:1;min-width:0"><div class="f-name">${m.file_name||'ملف'}</div><div class="f-size">${m.file_size||''}</div></div><span class="f-dl" onclick="downloadFile('${m.file_url}','${m.file_name||'ملف'}')">⬇️</span></div>`;
+  return `<div class="m-file"><div class="f-icon ${cls}">${emoji}</div><div style="flex:1;min-width:0"><div class="f-name">${_h(m.file_name||'ملف')}</div><div class="f-size">${_h(m.file_size||'')}</div></div><span class="f-dl" data-u="${_h(_u(m.file_url))}" data-n="${_h(m.file_name||'ملف')}" onclick="downloadFile(this.dataset.u,this.dataset.n)">⬇️</span></div>`;
 }
 
 function audioPlayer(m) {
-  const secs = m.audio_duration || 15;
+  const secs = Math.max(0, Math.min(59, parseInt(m.audio_duration, 10) || 15));
   const bars = Array.from({length:22}, () => `<div class="wbar" style="height:${4+Math.random()*16}px"></div>`).join('');
   return `<div class="audio-p"><button class="play-b" onclick="togglePlay(this)">▶️</button><div class="wave">${bars}</div><span class="a-dur">0:${String(secs).padStart(2,'0')}</span></div>`;
 }
@@ -1191,6 +1198,12 @@ function fmtSize(b) {
   return b < 1024*1024 ? (b/1024).toFixed(0)+' KB' : (b/1024/1024).toFixed(1)+' MB';
 }
 
+// روابط http/https فقط (يمنع javascript: وغيره)
+function _u(u) { u = String(u ?? '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
+// تهريب آمن لأي قيمة (بدون تحويل السطور) — حماية من XSS
+function _h(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
 function escHtml(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
           .replace(/"/g,'&quot;').replace(/\n/g,'<br>');
@@ -1415,10 +1428,10 @@ function renderUserResults(users, el) {
          onmouseover="this.style.background='#F9FAFB'" onmouseout="this.style.background=''"
          onclick="startChatWithId('${u.id}')">
       <div style="width:42px;height:42px;border-radius:50%;${avBg};display:flex;align-items:center;justify-content:center;color:#fff;font-size:.95rem;font-weight:900;flex-shrink:0">
-        ${(u.full_name||'?').charAt(0)}
+        ${_h((u.full_name||'?').charAt(0))}
       </div>
       <div style="flex:1;min-width:0">
-        <div style="font-size:.9rem;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.full_name||'—'}</div>
+        <div style="font-size:.9rem;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_h(u.full_name||'—')}</div>
         <div style="font-size:.74rem;color:var(--gray-600);margin-top:2px">
           ${isTeacher ? '👨‍🏫 معلم' : '👥 طالب'}
           ${num ? ` • ${num}` : ''}

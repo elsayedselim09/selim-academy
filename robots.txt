@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 
+# الصفحات الخاصة (لوحة التحكم وغيرها) عليها meta noindex — لازم تفضل مسموحة هنا عشان جوجل يشوف الـ noindex
+
 # Sitemap
 Sitemap: https://www.selimacademy.com/sitemap.xml
