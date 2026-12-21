@@ -224,7 +224,8 @@
   function coursesOptions(courses) {
     if (!courses || !courses.length) return '<option value="">لا توجد كورسات</option>';
     return '<option value="">اختار الكورس (اختياري)</option>' + courses.map(function(c){
-      return '<option value="' + c.id + '">' + (c.icon || '📚') + ' ' + c.name + '</option>';
+      var e=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});};
+      return '<option value="' + e(c.id) + '">' + e(c.icon || '📚') + ' ' + e(c.name) + '</option>';
     }).join('');
   }
 

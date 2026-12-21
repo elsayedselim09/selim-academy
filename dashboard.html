@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <script>
 // ── حماية من XSS: تهريب النصوص قبل وضعها في HTML ──
+function _u(u){u=String(u??'').trim();return _h(/^(https?:|mailto:|tel:|\/|#|[\w.-]+\.html)/i.test(u)?u:'#');}
 function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 // نص داخل '...' في onclick="..."
 function _ja(s){return _h(String(s ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,'\\n'));}
@@ -277,7 +278,11 @@ body{font-family:'Cairo',sans-serif;background:var(--gray-light);color:var(--dar
 }
 @media(max-width:520px){
   .stats-grid{grid-template-columns:1fr 1fr}.main-content{padding:16px}
-  .main-header{padding:0 16px}
+  .main-header{padding:0 12px;gap:8px}
+  .header-right{flex:1;min-width:0;gap:8px}.header-left{gap:8px;flex-shrink:0}
+  .header-welcome{display:none}
+  .header-left a[href^="bylaws"]{font-size:0!important;padding:7px 9px!important}
+  .header-left a[href^="bylaws"]::before{content:'📋';font-size:1rem}
 }
 
 /* ── MATERIAL TABS ── */
@@ -1813,7 +1818,7 @@ function renderNotifPanel() {
     ? `<div style="padding:20px;text-align:center;color:var(--gray);font-family:Cairo,sans-serif;font-size:.85rem">لا توجد إشعارات</div>`
     : list.map(n => `
         <div class="notif-item">
-          <div style="font-size:1.2rem;flex-shrink:0">${n.icon}</div>
+          <div style="font-size:1.2rem;flex-shrink:0">${_h(n.icon)}</div>
           <div>
             <div style="font-size:.82rem;color:var(--dark);line-height:1.5">${_h(n.text)}</div>
             <div style="font-size:.72rem;color:var(--gray);margin-top:2px">${timeAgo(n.created_at)}</div>
@@ -1974,8 +1979,8 @@ function home() {
         <div class="hs-card ${style.color}"
              onclick="openHomeworkSubject('${tid}','${gid}','${_ja(subName)}','${_ja(teacher)}')">
           <div>
-            <div class="hs-name">${subName}</div>
-            <div class="hs-teacher">👨‍🏫 ${teacher || 'المعلم'}</div>
+            <div class="hs-name">${_h(subName)}</div>
+            <div class="hs-teacher">👨‍🏫 ${_h(teacher || 'المعلم')}</div>
           </div>
           <div class="hs-illustration">${style.art}</div>
           <div class="hs-arrow">←</div>
@@ -1986,7 +1991,7 @@ function home() {
 
   return `
     <div class="page-title">لوحة التحكم 🏠</div>
-    <p class="page-sub">مرحباً ${name}، إليك ملخص نشاطك التعليمي</p>
+    <p class="page-sub">مرحباً ${_h(name)}، إليك ملخص نشاطك التعليمي</p>
 
     ${subjectCardsHTML}
 
@@ -2365,7 +2370,7 @@ function subscription() {
           <div style="width:46px;height:46px;border-radius:12px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0">📚</div>
           <div>
             <div style="font-size:1rem;font-weight:900;color:var(--dark)">${_h(req.subject)}</div>
-            <div style="font-size:.78rem;color:var(--gray);margin-top:2px">${req.grade || ''} ${req.session_type ? '· ' + req.session_type : ''}</div>
+            <div style="font-size:.78rem;color:var(--gray);margin-top:2px">${_h(req.grade || '')} ${req.session_type ? '· ' + _h(req.session_type) : ''}</div>
           </div>
         </div>
         <div style="display:inline-flex;align-items:center;gap:7px;background:${urgencyBg};color:${urgencyColor};border-radius:10px;padding:8px 14px;font-weight:700;font-size:.85rem;border:1px solid ${urgencyColor}33">
@@ -2417,7 +2422,7 @@ function subscription() {
         <span style="font-size:1rem;flex-shrink:0">📅</span>
         <div>
           <div style="font-size:.72rem;color:var(--blue);font-weight:700;margin-bottom:3px">مواعيد حصصك</div>
-          <div style="font-size:.84rem;font-weight:600;color:var(--dark);line-height:1.7">${req.days_info.split('/').map(d=>`<span style="display:inline-block;background:#fff;border-radius:6px;padding:2px 8px;margin:2px;font-size:.8rem">${d.trim()}</span>`).join('')}</div>
+          <div style="font-size:.84rem;font-weight:600;color:var(--dark);line-height:1.7">${req.days_info.split('/').map(d=>`<span style="display:inline-block;background:#fff;border-radius:6px;padding:2px 8px;margin:2px;font-size:.8rem">${_h(d.trim())}</span>`).join('')}</div>
         </div>
       </div>` : ''}
 
@@ -2427,7 +2432,7 @@ function subscription() {
         <span style="font-size:1rem;flex-shrink:0">📌</span>
         <div>
           <div style="font-size:.72rem;color:#92400E;font-weight:700;margin-bottom:2px">ملاحظة من الأكاديمية</div>
-          <div style="font-size:.83rem;color:var(--dark)">${req.admin_notes}</div>
+          <div style="font-size:.83rem;color:var(--dark)">${_h(req.admin_notes)}</div>
         </div>
       </div>` : ''}
 
@@ -2493,7 +2498,7 @@ function subjectMaterials() {
             <div class="mat-play-btn">▶</div>
           </div>
           <div class="mat-video-body">
-            ${v.note ? `<div class="mat-note">${v.note}</div>` : ''}
+            ${v.note ? `<div class="mat-note">${_h(v.note)}</div>` : ''}
             <div class="mat-title">${_h(v.title)}</div>
             <div class="mat-meta">
               <span>📅 ${new Date(v.created_at).toLocaleDateString('ar-EG')}</span>
@@ -2517,7 +2522,7 @@ function subjectMaterials() {
             </div>
           </div>
           ${f.file_size ? `<span class="mat-file-size">💾 ${formatSize(f.file_size)}</span>` : ''}
-          <a href="${f.url}" target="_blank" class="mat-dl-btn">
+          <a href="${_u(f.url)}" target="_blank" class="mat-dl-btn">
             ⬇ تحميل الملف
           </a>
         </div>`).join('')}</div>`;
@@ -2853,7 +2858,7 @@ function renderSessionItem(s) {
       </div>
       <div class="session-info">
         <div class="session-subj">${_h(s.subject)}</div>
-        <div class="session-teacher">👨‍🏫 ${teacherDisplay}</div>
+        <div class="session-teacher">👨‍🏫 ${_h(teacherDisplay)}</div>
         ${cd}
       </div>
       ${btn}
@@ -2880,10 +2885,10 @@ function renderCourseItem(e) {
 
   return `
     <div class="course-item">
-      <div class="course-thumb" style="background:${c.icon_bg||'#EBF5FF'}">${c.icon||'📚'}</div>
+      <div class="course-thumb" style="background:${c.icon_bg||'#EBF5FF'}">${_h(c.icon||'📚')}</div>
       <div class="course-info">
         <div class="course-name">${_h(c.name||'—')}</div>
-        ${metaLine ? `<div class="course-meta">${metaLine}</div>` : ''}
+        ${metaLine ? `<div class="course-meta">${_h(metaLine)}</div>` : ''}
         ${sessBadge}
         <div class="pw">
           <div class="pb"><div class="pf" style="width:${p}%;background:${pgGradient(p)}"></div></div>
@@ -3172,7 +3177,7 @@ async function loadMyResults() {
             const correct = q.correct_answer;
             const isOk = sel === correct;
             return `<tr style="border-bottom:1px solid var(--gray-mid)">
-              <td style="padding:8px 10px;font-size:.8rem;max-width:220px">${q.question_text||'—'}</td>
+              <td style="padding:8px 10px;font-size:.8rem;max-width:220px">${_h(q.question_text||'—')}</td>
               <td style="padding:8px;text-align:center">
                 ${['a','b','c','d'].map(l=>`<span style="display:inline-block;width:24px;height:24px;border-radius:50%;font-size:.7rem;font-weight:700;line-height:24px;text-align:center;margin:0 1px;background:${l===correct?'var(--green)':l===sel&&!isOk?'var(--red)':'var(--gray-mid)'};color:${l===correct||(l===sel&&!isOk)?'#fff':'var(--gray)'}">${l.toUpperCase()}</span>`).join('')}
               </td>
@@ -3271,8 +3276,8 @@ function homework() {
              style="flex:unset"
              onclick="openHomeworkSubject('${tid}','${gid}','${_ja(subName)}','${_ja(teacher)}')">
           <div>
-            <div class="hs-name">${subName}</div>
-            <div class="hs-teacher">👨‍🏫 ${teacher || 'المعلم'}</div>
+            <div class="hs-name">${_h(subName)}</div>
+            <div class="hs-teacher">👨‍🏫 ${_h(teacher || 'المعلم')}</div>
           </div>
           <div class="hs-illustration">${style.art}</div>
           <div class="hs-arrow">←</div>
@@ -3340,7 +3345,7 @@ function homeworkSubject() {
             </div>
             <div style="padding:16px 4px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
               ${unit.media_url ? `
-                <a href="${unit.media_url}" target="_blank"
+                <a href="${_u(unit.media_url)}" target="_blank"
                    style="display:inline-flex;align-items:center;gap:8px;padding:11px 20px;
                           background:linear-gradient(135deg,#1A56DB,#3B82F6);color:#fff;
                           border-radius:10px;font-weight:700;font-size:.88rem;text-decoration:none">
@@ -3353,7 +3358,7 @@ function homeworkSubject() {
               </button>
               ${isGraded ? `
                 <div style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:12px;padding:10px 16px">
-                  <div style="font-weight:800;color:#166534;font-size:1rem">✅ درجتك: ${ea.grade}</div>
+                  <div style="font-weight:800;color:#166534;font-size:1rem">✅ درجتك: ${_h(ea.grade)}</div>
                   ${ea.teacher_feedback ? `<div style="font-size:.8rem;color:#374151;margin-top:4px">💬 ${ea.teacher_feedback}</div>` : ''}
                 </div>` : hasSubmit ? `
                 <span style="color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:700">
@@ -3377,7 +3382,7 @@ function homeworkSubject() {
             </div>
             <div style="padding:16px 4px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
               ${unit.media_url ? `
-                <a href="${unit.media_url}" target="_blank"
+                <a href="${_u(unit.media_url)}" target="_blank"
                    style="display:inline-flex;align-items:center;gap:8px;padding:11px 20px;
                           background:linear-gradient(135deg,#1A56DB,#3B82F6);color:#fff;
                           border-radius:10px;font-weight:700;font-size:.88rem;text-decoration:none">
@@ -3401,7 +3406,7 @@ function homeworkSubject() {
               const stars = att ? att.stars : 0;
               const isDone    = att && att.score_pct !== null;
               const topClass  = isDone ? 'done-green' : '';
-              const numLabel  = lesson.lesson_number != null ? `${lesson.lesson_number}.` : '';
+              const numLabel  = lesson.lesson_number != null ? `${_h(lesson.lesson_number)}.` : '';
 
               const actionBtn = isDone
                 ? `<button class="hw-action-btn hw-btn-review" onclick="openLessonQuiz('${lesson.id}','${_ja(lesson.title)}',true)">👁 مراجعة</button>`
@@ -3435,7 +3440,7 @@ function homeworkSubject() {
     <button class="hw-back-btn" onclick="goTo('homework')">← العودة لواجباتي</button>
     <div class="hw-subject-hero">
       <div class="hw-hero-title">✏️ ${_h(subj.subject_name || 'الواجبات')}</div>
-      <div class="hw-hero-sub">${subj.teacher_name ? '👨‍🏫 ' + subj.teacher_name : 'واجبات المادة'}</div>
+      <div class="hw-hero-sub">${subj.teacher_name ? '👨‍🏫 ' + _h(subj.teacher_name) : 'واجبات المادة'}</div>
     </div>
     <div id="hw-units-container">${unitsHTML}</div>
   `;
@@ -3683,7 +3688,7 @@ function renderQuizQuestion() {
     return `
     <div class="hw-option${isSel ? ' selected' : ''}" onclick="${isReview ? '' : `selectQuizAnswer(${i})`}">
       <div class="hw-option-radio"></div>
-      <span>${text}</span>
+      <span>${_h(text)}</span>
     </div>`;
   }).join('');
 
@@ -3706,7 +3711,7 @@ function renderQuizQuestion() {
     </div>
     ${q.image_url ? `<img src="${q.image_url}" class="hw-q-image" alt="صورة السؤال">` : ''}
     <div class="hw-q-direction">اختر الإجابة الصحيحة.</div>
-    <div class="hw-q-text">${q.question_text}</div>
+    <div class="hw-q-text">${_h(q.question_text)}</div>
     <div class="hw-options">${optionsHTML}</div>
     <div class="hw-quiz-nav">
       ${idx > 0
@@ -3892,7 +3897,7 @@ function openEssaySubmit(unitId, unitTitle, pdfUrl) {
       </div>
 
       ${pdfUrl ? `
-      <a href="${pdfUrl}" target="_blank" style="
+      <a href="${_u(pdfUrl)}" target="_blank" style="
         display:flex;align-items:center;gap:10px;padding:12px 16px;
         background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;
         color:#1D4ED8;font-weight:700;font-size:.88rem;text-decoration:none;
@@ -3905,7 +3910,7 @@ function openEssaySubmit(unitId, unitTitle, pdfUrl) {
       <div style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:14px;padding:16px;margin-bottom:18px">
         <div style="font-weight:700;color:#166534;margin-bottom:8px">✅ إجابتك المرفوعة</div>
         ${prevAnswer.answer_text ? `<div style="font-size:.85rem;color:#374151;background:#fff;padding:10px;border-radius:8px;margin-bottom:8px;white-space:pre-wrap">${prevAnswer.answer_text}</div>` : ''}
-        ${prevAnswer.file_url ? `<a href="${prevAnswer.file_url}" target="_blank" style="color:#1D4ED8;font-size:.85rem;font-weight:700">📎 الملف المرفق</a>` : ''}
+        ${prevAnswer.file_url ? `<a href="${_u(prevAnswer.file_url)}" target="_blank" style="color:#1D4ED8;font-size:.85rem;font-weight:700">📎 الملف المرفق</a>` : ''}
         <div style="font-size:.75rem;color:#6B7280;margin-top:8px">
           رُفع في: ${new Date(prevAnswer.submitted_at).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}
         </div>
@@ -3913,7 +3918,7 @@ function openEssaySubmit(unitId, unitTitle, pdfUrl) {
         <div style="margin-top:12px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:12px">
           <div style="font-weight:700;color:#C2410C;font-size:.85rem;margin-bottom:4px">💬 تعليق المعلم</div>
           <div style="font-size:.85rem;color:#374151">${prevAnswer.teacher_feedback}</div>
-          ${prevAnswer.grade != null ? `<div style="font-weight:800;color:#7C3AED;font-size:1rem;margin-top:8px">الدرجة: ${prevAnswer.grade}</div>` : ''}
+          ${prevAnswer.grade != null ? `<div style="font-weight:800;color:#7C3AED;font-size:1rem;margin-top:8px">الدرجة: ${_h(prevAnswer.grade)}</div>` : ''}
         </div>` : '<div style="font-size:.8rem;color:#9CA3AF;margin-top:6px">⏳ في انتظار تصحيح المعلم</div>'}
       </div>
       <div style="font-weight:700;color:#374151;margin-bottom:10px;font-size:.9rem">تعديل إجابتك:</div>
@@ -4535,7 +4540,7 @@ async function openSubDetailModal(reqId) {
               <span style="font-size:1rem">${isPresent ? '✅' : '❌'}</span>
               <div>
                 <div style="font-size:.82rem;font-weight:700;color:var(--dark)">${dateStr}</div>
-                <div style="font-size:.72rem;color:var(--gray)">${dayName}${r.notes ? ' · ' + r.notes : ''}</div>
+                <div style="font-size:.72rem;color:var(--gray)">${dayName}${r.notes ? ' · ' + _h(r.notes) : ''}</div>
               </div>
             </div>
             <span style="font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:50px;background:${isPresent ? 'var(--green)' : 'var(--red)'};color:#fff">${isPresent ? 'حضور' : 'غياب'}</span>
@@ -4590,9 +4595,9 @@ async function openSubDetailModal(reqId) {
         <div style="font-size:.72rem;font-weight:700;color:var(--blue);margin-bottom:8px">📚 معلومات المادة</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <div><div style="font-size:.68rem;color:var(--gray)">المادة</div><div style="font-size:.88rem;font-weight:700;color:var(--dark)">${_h(req.subject || '—')}</div></div>
-          <div><div style="font-size:.68rem;color:var(--gray)">الصف</div><div style="font-size:.88rem;font-weight:700;color:var(--dark)">${req.grade || '—'}</div></div>
-          <div><div style="font-size:.68rem;color:var(--gray)">نوع الحصة</div><div style="font-size:.88rem;font-weight:700;color:var(--dark)">${req.session_type || '—'}</div></div>
-          <div><div style="font-size:.68rem;color:var(--gray)">الأيام</div><div style="font-size:.84rem;font-weight:600;color:var(--dark)">${req.days_info || '—'}</div></div>
+          <div><div style="font-size:.68rem;color:var(--gray)">الصف</div><div style="font-size:.88rem;font-weight:700;color:var(--dark)">${_h(req.grade || '—')}</div></div>
+          <div><div style="font-size:.68rem;color:var(--gray)">نوع الحصة</div><div style="font-size:.88rem;font-weight:700;color:var(--dark)">${_h(req.session_type || '—')}</div></div>
+          <div><div style="font-size:.68rem;color:var(--gray)">الأيام</div><div style="font-size:.84rem;font-weight:600;color:var(--dark)">${_h(req.days_info || '—')}</div></div>
         </div>
       </div>
 
@@ -4603,19 +4608,19 @@ async function openSubDetailModal(reqId) {
           <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #FDE68A">
             <div style="font-size:.65rem;color:#92400E;margin-bottom:4px;font-weight:700">سعر الحصة الواحدة</div>
             <div style="font-size:1.15rem;font-weight:900;color:#78350F">
-              ${sessPrice != null ? Number(sessPrice).toLocaleString('ar-EG') + ' ' + (req.currency || 'جنيه') : '—'}
+              ${sessPrice != null ? Number(sessPrice).toLocaleString('ar-EG') + ' ' + _h(req.currency || 'جنيه') : '—'}
             </div>
           </div>
           <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #FDE68A">
             <div style="font-size:.65rem;color:#92400E;margin-bottom:4px;font-weight:700">إجمالي الاشتراك</div>
             <div style="font-size:1.15rem;font-weight:900;color:#78350F">
-              ${totPrice != null ? Number(totPrice).toLocaleString('ar-EG') + ' ' + (req.currency || 'جنيه') : '—'}
+              ${totPrice != null ? Number(totPrice).toLocaleString('ar-EG') + ' ' + _h(req.currency || 'جنيه') : '—'}
             </div>
           </div>
         </div>
         ${(sessPrice != null && totPrice != null && sessTotal != null && sessTotal > 0) ? `
         <div style="margin-top:10px;background:rgba(245,158,11,.12);border-radius:8px;padding:8px 12px;font-size:.78rem;color:#92400E;font-weight:700;text-align:center">
-          📌 ${sessTotal} حصة × ${Number(sessPrice).toLocaleString('ar-EG')} ${req.currency || 'جنيه'} = ${Number(totPrice).toLocaleString('ar-EG')} ${req.currency || 'جنيه'}
+          📌 ${sessTotal} حصة × ${Number(sessPrice).toLocaleString('ar-EG')} ${_h(req.currency || 'جنيه')} = ${Number(totPrice).toLocaleString('ar-EG')} ${_h(req.currency || 'جنيه')}
         </div>` : ''}
       </div>
 
