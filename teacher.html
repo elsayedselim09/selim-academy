@@ -25,6 +25,7 @@ function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function _ja(s){return _h(String(s ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,'\\n'));}
 </script>
 <meta name="robots" content="noindex, nofollow">
+<script src="/ui-icons.js" defer></script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#1A56DB">
 <link rel="icon" type="image/png" sizes="192x192" href="https://www.selimacademy.com/icon-192x192.png">
@@ -227,6 +228,20 @@ body { font-family:'Cairo',sans-serif; background:#F1F5F9; color:var(--dark); di
 }
 .page { display:none; animation:fadeIn .3s ease }
 .page.active { display:block }
+
+/* ── ICONS (ui-icons.js) ── */
+.nav-icon{display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem}
+.nav-item .uic{opacity:.85}.nav-item.active .uic{opacity:1}
+.stat-icon .uic{width:22px;height:22px}
+.si-blue{color:var(--blue)}.si-green{color:#047857}.si-gold{color:#B45309}.si-purple{color:#7C3AED}.si-teal{color:#0F766E}.si-orange{color:#C2410C}
+.page-title .uic{color:var(--blue);width:1.05em;height:1.05em;vertical-align:-.15em}
+.section-head h3 .uic,.settings-head .uic{color:var(--blue)}
+.empty-box .ei .uic{width:44px;height:44px;color:#94A3B8;stroke-width:1.6}
+.quick-row{display:flex;flex-wrap:wrap;gap:10px;margin:-6px 0 24px}
+.quick-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;background:#fff;border:1px solid var(--gray-mid);border-radius:50px;font-family:'Cairo',sans-serif;font-size:.84rem;font-weight:700;color:var(--dark);cursor:pointer;transition:all .2s;text-decoration:none}
+.quick-chip .uic{color:var(--blue)}
+.quick-chip:hover{border-color:var(--blue);background:var(--blue-light);color:var(--blue);transform:translateY(-1px)}
+.b-next{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:7px 14px;border-radius:50px;font-size:.82rem;font-weight:700;cursor:pointer}
 .page-title { font-size:1.45rem; font-weight:900; color:var(--dark); margin-bottom:4px }
 .page-sub   { font-size:.88rem; color:var(--gray); margin-bottom:24px }
 
@@ -922,6 +937,12 @@ body { font-family:'Cairo',sans-serif; background:#F1F5F9; color:var(--dark); di
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.stat-card{min-width:0}.quick-actions{grid-template-columns:1fr}
   .main-header .header-welcome,.main-header .teacher-badge{display:none}
   .stu-card{flex-wrap:wrap;row-gap:10px}.stu-card .stu-info{flex:1 1 140px;min-width:0}
+  .session-card{flex-wrap:wrap;row-gap:10px}.session-card .sc-info{flex:1 1 180px;min-width:0}
+  .session-card .sc-status{order:3}.session-card .sc-acts{order:4;margin-right:auto}
+  .stat-card{padding:12px 8px;gap:8px;flex-direction:column;align-items:center;text-align:center}
+  .stat-icon{width:36px;height:36px;border-radius:10px}.stat-num{font-size:1.35rem}.stat-label{font-size:.72rem;line-height:1.4}
+  .stat-delta{font-size:.68rem}
+  .page-title{font-size:1.2rem}
   .main-header a[href^="bylaws"]{font-size:0!important;padding:7px 9px!important}
   .main-header a[href^="bylaws"]::before{content:'📋';font-size:1rem}
   .fg-row{grid-template-columns:1fr}.banner{padding:20px}
@@ -1204,9 +1225,10 @@ body { font-family:'Cairo',sans-serif; background:#F1F5F9; color:var(--dark); di
   <!-- ════ HOME ════ -->
   <div class="page active" id="page-home">
     <div class="banner">
-      <div class="b-title">أهلاً بك في لوحة التحكم 🎓</div>
-      <div class="b-sub">أدر كورساتك وطلابك وحصصك من مكان واحد</div>
+      <div class="b-title" id="home-greet">أهلاً بك في لوحة التحكم</div>
+      <div class="b-sub" id="home-sub">أدر كورساتك وطلابك وحصصك من مكان واحد</div>
       <div class="b-chips" id="home-chips"></div>
+      <div id="home-next"></div>
     </div>
     <div class="stats-grid" id="home-stats">
       <div class="stat-card"><div class="stat-icon si-blue">📚</div><div><div class="skel" style="width:60px;height:30px;margin-bottom:4px"></div><div class="stat-label">موادي</div></div></div>
@@ -1214,22 +1236,13 @@ body { font-family:'Cairo',sans-serif; background:#F1F5F9; color:var(--dark); di
       <div class="stat-card"><div class="stat-icon si-green">👥</div><div><div class="skel" style="width:60px;height:30px;margin-bottom:4px"></div><div class="stat-label">طلابي</div></div></div>
       <div class="stat-card"><div class="stat-icon si-gold">🗓️</div><div><div class="skel" style="width:60px;height:30px;margin-bottom:4px"></div><div class="stat-label">حصص قادمة</div></div></div>
     </div>
-    <div class="quick-actions">
-      <div class="qa-card" onclick="goTo('courses')">
-        <div class="qa-icon">📚</div>
-        <div class="qa-label">إدارة الكورسات</div>
-        <div class="qa-sub">أضف مواد وصفوف جديدة</div>
-      </div>
-      <div class="qa-card" onclick="goTo('sessions')">
-        <div class="qa-icon">🗓️</div>
-        <div class="qa-label">الحصص القادمة</div>
-        <div class="qa-sub">عرض وإدارة مواعيدك</div>
-      </div>
-      <div class="qa-card" onclick="goTo('students')">
-        <div class="qa-icon">👥</div>
-        <div class="qa-label">طلابي</div>
-        <div class="qa-sub">متابعة الحضور والغياب</div>
-      </div>
+    <div class="quick-row">
+      <button class="quick-chip" onclick="goTo('sessions');setTimeout(()=>openSessionModal(),200)">➕ إضافة حصة</button>
+      <button class="quick-chip" onclick="goTo('exams');setTimeout(()=>openExamModal(),200)">📝 إنشاء اختبار</button>
+      <button class="quick-chip" onclick="goTo('students')">👥 طلابي والحضور</button>
+      <button class="quick-chip" onclick="goTo('courses')">📚 موادي وصفوفي</button>
+      <a class="quick-chip" href="chat.html">💬 الرسائل</a>
+      <a class="quick-chip" href="whiteboard.html" target="_blank" rel="noopener">🖼️ السبورة التفاعلية</a>
     </div>
     <div class="section-card">
       <div class="section-head">
@@ -1544,9 +1557,15 @@ body { font-family:'Cairo',sans-serif; background:#F1F5F9; color:var(--dark); di
   <!-- ════ SETTINGS ════ -->
   <div class="page" id="page-settings">
     <div class="page-title">الإعدادات ⚙️</div>
-    <p class="page-sub">تعديل بياناتك وكلمة المرور</p>
-    <!-- Personal info -->
+    <p class="page-sub">كلمة المرور وبطاقة الحساب</p>
     <div class="settings-section">
+      <div class="settings-body" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div style="font-size:.88rem;color:var(--gray)">👤 بياناتك الشخصية وموادك ونبذتك بتتعدل من صفحة <b style="color:var(--dark)">حسابي</b></div>
+        <button class="btn-primary" onclick="goTo('profile')">✏️ تعديل بياناتي</button>
+      </div>
+    </div>
+    <!-- Personal info (موجودة في حسابي — مخفية هنا لتجنب التكرار) -->
+    <div class="settings-section" style="display:none">
       <div class="settings-head">👤 البيانات الشخصية</div>
       <div class="settings-body">
         <div class="fg-row">
@@ -2590,6 +2609,20 @@ async function loadHomeData() {
       <div class="stat-card"><div class="stat-icon si-gold">🗓️</div><div><div class="stat-num">${sessions.length}</div><div class="stat-label">حصص قادمة</div><div class="stat-delta ${sessions.length>0?'d-up':''}">↑ هذا الأسبوع</div></div></div>
     `;
 
+    // ترحيب شخصي + أقرب حصة
+    try {
+      const now = new Date();
+      const first = String(ST.profile?.full_name||'').trim().split(/\s+/)[0];
+      document.getElementById('home-greet').textContent = `${now.getHours()<12?'صباح الخير':'مساء الخير'}${first?'، أ. '+first:''} 👋`;
+      const todayN = sessions.filter(x => new Date(x.scheduled_at).toDateString() === now.toDateString()).length;
+      document.getElementById('home-sub').textContent = now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})
+        + (todayN ? ` · عندك ${todayN} ${todayN===1?'حصة':'حصص'} النهارده` : ' · مفيش حصص النهارده');
+      const nx = sessions[0];
+      document.getElementById('home-next').innerHTML = nx
+        ? `<div class="b-next" onclick="goTo('sessions')">⏰ أقرب حصة: ${_h(nx.title||nx.subject_name||'حصة')} — ${new Date(nx.scheduled_at).toLocaleString('ar-EG',{weekday:'long',hour:'numeric',minute:'2-digit'})}</div>`
+        : `<div class="b-next" onclick="goTo('sessions');setTimeout(()=>openSessionModal(),200)">➕ مفيش حصص قادمة — ضيف حصة</div>`;
+    } catch(_) {}
+
     // Render chips
     const spec = ST.profile?.specialization || '';
     const exp  = ST.profile?.experience_years ? ST.profile.experience_years + ' سنوات خبرة' : '';
@@ -2615,7 +2648,7 @@ function renderHomeSessions(sessions) {
   el.innerHTML = sessions.map(s => `
     <div class="sess-mini">
       <div class="sess-time-box">
-        <div class="sess-day">${fday(s.scheduled_at).slice(0,3)}</div>
+        <div class="sess-day">${fday(s.scheduled_at)}</div>
         <div class="sess-hr">${fhr(s.scheduled_at)}</div>
       </div>
       <div class="sess-info">
@@ -3757,7 +3790,7 @@ function renderSessionsData(data) {
     return `
       <div class="session-card s-${st}" id="sc-${s.id}">
         <div class="sc-date">
-          <div class="sc-date-day">${dayNames[dt.getDay()].slice(0,3)}</div>
+          <div class="sc-date-day">${['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'][dt.getDay()]}</div>
           <div class="sc-date-num">${dt.getDate()}</div>
           <div class="sc-date-mon">${months[dt.getMonth()]}</div>
         </div>
