@@ -279,7 +279,7 @@ nav.scrolled .nav-more-btn { color: rgba(255,255,255,0.85); }
 }
 @keyframes shimmerGold { 0%{background-position:0%} 100%{background-position:200%} }
 
-.hero-sub { font-size:1rem; color:rgba(255,255,255,0.65); line-height:1.85; margin-bottom:32px; max-width:480px; }
+.hero-sub { font-size:1rem; color:rgba(255,255,255,0.74); line-height:1.85; margin-bottom:32px; max-width:480px; }
 
 .hero-btns { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:40px; }
 .btn-register-hero {
@@ -327,7 +327,7 @@ nav.scrolled .nav-more-btn { color: rgba(255,255,255,0.85); }
 
 .hero-stats { display:flex; gap:28px; flex-wrap:wrap; }
 .hero-stat-num { font-size:1.8rem; font-weight:900; color:#fff; }
-.hero-stat-label { font-size:.78rem; color:rgba(255,255,255,0.5); }
+.hero-stat-label { font-size:.78rem; color:rgba(255,255,255,0.74); }
 
 /* Hero Visual Side */
 .hero-left { position:relative; animation: fadeInLeft 1s ease 0.4s both; }
@@ -369,7 +369,7 @@ nav.scrolled .nav-more-btn { color: rgba(255,255,255,0.85); }
 .float-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; }
 .float-icon.blue { background:rgba(26,86,219,0.3); }
 .float-icon.gold { background:rgba(201,168,76,0.2); }
-.float-text-label { font-size:.68rem; color:rgba(255,255,255,0.5); }
+.float-text-label { font-size:.68rem; color:rgba(255,255,255,0.74); }
 .float-text-val { font-size:.9rem; font-weight:700; color:#fff; }
 
 /* ══════════ STORYBOARD SECTION ══════════ */
@@ -401,7 +401,7 @@ nav.scrolled .nav-more-btn { color: rgba(255,255,255,0.85); }
   margin-bottom: 14px; line-height: 1.2;
 }
 .sb-title span { color: var(--sb-gold); }
-.sb-sub { color: rgba(255,255,255,0.5); font-size: 1rem; max-width: 500px; margin: 0 auto; }
+.sb-sub { color: rgba(255,255,255,0.74); font-size: 1rem; max-width: 500px; margin: 0 auto; }
 
 /* Full-width storyboard panels */
 .sb-panels { position: relative; z-index: 2; }
@@ -475,7 +475,7 @@ nav.scrolled .nav-more-btn { color: rgba(255,255,255,0.85); }
 }
 .sb-panel-title span { color: var(--sb-gold); }
 .sb-panel-desc {
-  font-size: .95rem; color: rgba(255,255,255,0.6);
+  font-size: .95rem; color: rgba(255,255,255,0.74);
   line-height: 1.85; margin-bottom: 28px;
 }
 .sb-panel-features { display:flex; flex-direction:column; gap:12px; margin-bottom:32px; }
@@ -601,10 +601,10 @@ nav.scrolled .nav-more-btn { color: rgba(255,255,255,0.85); }
   text-shadow: 0 0 30px rgba(201,168,76,0.3);
 }
 .stat-num .stat-val { color: var(--gold); }
-.stat-num .stat-affix { color: rgba(255,255,255,0.5); font-size: 1.6rem; font-weight: 700; }
+.stat-num .stat-affix { color: rgba(255,255,255,0.74); font-size: 1.6rem; font-weight: 700; }
 .stat-label {
   font-size: .82rem;
-  color: rgba(255,255,255,.45);
+  color: rgba(255,255,255,0.74);
   margin-top: 10px;
   letter-spacing: .5px;
   font-weight: 500;
@@ -953,7 +953,7 @@ section { padding:80px 5%; }
   font-size: 1.3rem; flex-shrink: 0;
 }
 .cp-info-label {
-  font-size: .72rem; color: rgba(255,255,255,0.45);
+  font-size: .72rem; color: rgba(255,255,255,0.74);
   font-weight: 600; margin-bottom: 3px;
 }
 .cp-info-val {
@@ -978,7 +978,7 @@ section { padding:80px 5%; }
   display: flex; flex-direction: column; gap: 6px;
 }
 .cp-field label {
-  font-size: .78rem; color: rgba(255,255,255,0.6); font-weight: 700;
+  font-size: .78rem; color: rgba(255,255,255,0.74); font-weight: 700;
 }
 .cp-field input,
 .cp-field select,
@@ -1041,21 +1041,35 @@ section { padding:80px 5%; }
 /* ══════════ CONTACT — styles now in CINEMATIC block above ══════════ */
 
 /* ══════════ FAQ ══════════ */
-#faq { background:#fff; }
+#faq { background:#050810; }
+#faq .section-title { color:#fff; }
+#faq .section-sub { color:rgba(255,255,255,.7); }
 .faq-list { max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
-.faq-item { border:1px solid var(--gray-mid); border-radius:var(--radius); overflow:hidden; }
-.faq-q { padding:18px 20px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:700; font-size:.95rem; transition:background .2s; }
-.faq-q:hover { background:var(--gray-light); }
-.faq-q.open { background:var(--blue-light); color:var(--blue); }
+.faq-item { border:1px solid rgba(255,255,255,.1); border-radius:var(--radius); overflow:hidden; background:rgba(255,255,255,.03); }
+.faq-q { padding:18px 20px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:700; font-size:.95rem; transition:background .2s; color:#fff; }
+.faq-q:hover { background:rgba(255,255,255,.06); }
+.faq-q.open { background:rgba(26,86,219,.18); color:#93c5fd; }
 .faq-arrow { font-size:.8rem; transition:transform .3s; }
 .faq-q.open .faq-arrow { transform:rotate(180deg); }
-.faq-a { display:none; padding:0 20px 18px; font-size:.9rem; color:var(--gray); line-height:1.75; }
+.faq-a { display:none; padding:14px 20px 18px; font-size:.92rem; color:rgba(255,255,255,.78); line-height:1.8; }
 .faq-a.show { display:block; }
 .faq-more { text-align:center; margin-top:20px; }
-.faq-more a { color:var(--blue); font-weight:700; text-decoration:none; }
+.faq-more { color:rgba(255,255,255,.7); }
+.faq-more a { color:#60a5fa; font-weight:700; text-decoration:none; }
 
 /* ══════════ CTA ══════════ */
-#cta-sec { background:linear-gradient(135deg,#EFF6FF,#F0FDF4); }
+#cta-sec { background:#050810; padding:40px 5% 80px; }
+.cta-band { max-width:820px; margin:0 auto; text-align:center; padding:52px 28px; border-radius:24px; background:radial-gradient(120% 140% at 50% 0%, rgba(26,86,219,.28), rgba(10,14,26,.9) 70%); border:1px solid rgba(96,165,250,.22); box-shadow:0 30px 80px rgba(0,0,0,.35); }
+.cta-band h2 { color:#fff; font-size:clamp(1.5rem,2.6vw,2.2rem); font-weight:900; margin-bottom:12px; }
+.cta-band h2 span { color:#f59e0b; }
+.cta-band p { color:rgba(255,255,255,.78); font-size:1rem; line-height:1.8; margin-bottom:26px; }
+.cta-band-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.cta-band-note { margin-top:18px; color:rgba(255,255,255,0.74); font-size:.85rem; }
+.review-toggle-btn { cursor:pointer; font-family:inherit; }
+.no-pricing a[href="#pricing"], .no-pricing li:has(> a[href="#pricing"]) { display:none !important; }
+/* لوحة التواصل المختصرة: معلومات + فورم جنب بعض */
+.contact-panel.contact-compact { min-height:auto; max-width:1200px; margin:0 auto; gap:28px; overflow:visible; }
+.contact-compact .contact-panel-body { padding:36px 32px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); border-radius:22px; justify-content:flex-start; }
 .cta-inner { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--gray-mid); border-radius:24px; overflow:hidden; background:#fff; }
 .cta-left { padding:48px 40px; border-right:1px solid var(--gray-mid); }
 .cta-left-icon { font-size:2.5rem; margin-bottom:16px; }
@@ -1079,20 +1093,20 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 .footer-logo { font-size:1.2rem; font-weight:900; color:#fff; display:flex; align-items:center; gap:8px; margin-bottom:14px; }
 .footer-logo-icon { width:32px; height:32px; border-radius:7px; overflow:hidden; flex-shrink:0; }
 .footer-logo-icon img { width:100%; height:100%; object-fit:cover; display:block; }
-.footer-desc { font-size:.88rem; color:rgba(255,255,255,.5); line-height:1.75; margin-bottom:16px; }
+.footer-desc { font-size:.88rem; color:rgba(255,255,255,0.74); line-height:1.75; margin-bottom:16px; }
 .footer-social { display:flex; gap:10px; }
 .social-btn { width:36px; height:36px; border-radius:8px; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; color:#fff; text-decoration:none; font-size:.9rem; transition:background .2s; }
 .social-btn:hover { background:var(--blue); }
 .footer-col h4 { color:#fff; font-weight:700; font-size:.95rem; margin-bottom:16px; }
-.footer-col a { display:block; color:rgba(255,255,255,.5); text-decoration:none; font-size:.88rem; margin-bottom:8px; transition:color .2s; }
+.footer-col a { display:block; color:rgba(255,255,255,0.74); text-decoration:none; font-size:.88rem; margin-bottom:8px; transition:color .2s; }
 .footer-col a:hover { color:#fff; }
-.footer-contact-item { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,.5); font-size:.88rem; margin-bottom:8px; }
+.footer-contact-item { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.74); font-size:.88rem; margin-bottom:8px; }
 .footer-contact-item span { color:rgba(255,255,255,.75); }
 .footer-divider { border:none; border-top:1px solid rgba(255,255,255,.1); margin-bottom:24px; }
 .footer-bottom { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-.footer-copy { font-size:.82rem; color:rgba(255,255,255,.35); }
+.footer-copy { font-size:.82rem; color:rgba(255,255,255,0.74); }
 .footer-links-bottom { display:flex; gap:18px; }
-.footer-links-bottom a { font-size:.82rem; color:rgba(255,255,255,.35); text-decoration:none; transition:color .2s; }
+.footer-links-bottom a { font-size:.82rem; color:rgba(255,255,255,0.74); text-decoration:none; transition:color .2s; }
 .footer-links-bottom a:hover { color:#fff; }
 
 /* ══════════ FLOATING ══════════ */
@@ -1178,7 +1192,8 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 }
 @media (max-width:480px) {
   .teachers-grid { grid-template-columns:1fr; }
-  .footer-top { grid-template-columns:1fr; }
+  .footer-top { grid-template-columns:1fr 1fr; gap:22px; }
+  .footer-top > div:first-child, .footer-top > .footer-col:last-child { grid-column:1 / -1; }
   .pricing-cards { max-width:100%; }
   .stage-card { padding:24px 18px; }
   .stage-icon { width:64px; height:64px; font-size:1.8rem; }
@@ -1207,7 +1222,7 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 }
 #teachers .teacher-name  { color: #fff; }
 #teachers .teacher-subject { color: #60a5fa; }
-#teachers .teacher-bio { color: rgba(255,255,255,0.55); }
+#teachers .teacher-bio { color: rgba(255,255,255,0.74); }
 #teachers .teacher-stars { color: #fbbf24; }
 #teachers .teacher-btn {
   border-color: rgba(255,255,255,0.12);
@@ -1236,10 +1251,10 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 .stages-hero-tag { display:inline-flex; align-items:center; gap:8px; background:rgba(201,168,76,0.12); border:1px solid rgba(201,168,76,0.3); color:#c9a84c; padding:6px 18px; border-radius:30px; font-size:.78rem; font-weight:700; margin-bottom:20px; width:fit-content; letter-spacing:1px; }
 .stages-hero-title { font-size:clamp(1.8rem,2.5vw,2.6rem); font-weight:900; color:#fff; line-height:1.2; margin-bottom:14px; }
 .stages-hero-title span { background:linear-gradient(135deg,#fbbf24,#f59e0b,#fbbf24); background-size:200% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent; animation:shimmerAcad 3s linear infinite; }
-.stages-hero-desc { font-size:.95rem; color:rgba(255,255,255,0.62); line-height:1.85; margin-bottom:24px; max-width:400px; }
+.stages-hero-desc { font-size:.95rem; color:rgba(255,255,255,0.74); line-height:1.85; margin-bottom:24px; max-width:400px; }
 .stages-hero-stats { display:flex; gap:24px; margin-bottom:28px; flex-wrap:wrap; }
 .stages-hero-stat-num { font-size:1.6rem; font-weight:900; color:#fbbf24; line-height:1; }
-.stages-hero-stat-label { font-size:.72rem; color:rgba(255,255,255,0.45); margin-top:3px; }
+.stages-hero-stat-label { font-size:.72rem; color:rgba(255,255,255,0.74); margin-top:3px; }
 .stages-hero-divider { height:2px; background:linear-gradient(90deg,transparent,rgba(201,168,76,0.4),transparent); margin:0 5%; }
 .stages-cards-wrap { padding:52px 5%; background:#0a0f1e; }
 
@@ -1260,7 +1275,7 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 .tests-hero-tag { display:inline-flex; align-items:center; gap:8px; background:rgba(201,168,76,0.12); border:1px solid rgba(201,168,76,0.3); color:#c9a84c; padding:6px 18px; border-radius:30px; font-size:.78rem; font-weight:700; margin-bottom:20px; width:fit-content; letter-spacing:1px; }
 .tests-hero-title { font-size:clamp(1.8rem,2.5vw,2.6rem); font-weight:900; color:#fff; line-height:1.2; margin-bottom:14px; }
 .tests-hero-title span { background:linear-gradient(135deg,#fbbf24,#f59e0b,#fbbf24); background-size:200% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent; animation:shimmerAcad 3s linear infinite; }
-.tests-hero-desc { font-size:.95rem; color:rgba(255,255,255,0.62); line-height:1.85; margin-bottom:24px; max-width:400px; }
+.tests-hero-desc { font-size:.95rem; color:rgba(255,255,255,0.74); line-height:1.85; margin-bottom:24px; max-width:400px; }
 .tests-hero-badges { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:28px; }
 .tests-hero-badge { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px 16px; font-size:.85rem; font-weight:700; color:#fff; }
 .tests-hero-divider { height:2px; background:linear-gradient(90deg,transparent,rgba(201,168,76,0.4),transparent); margin:0 5%; }
@@ -1378,7 +1393,7 @@ footer { background:var(--dark); padding:60px 5% 30px; }
   opacity: 0.6;
 }
 .tests-counter-sep {
-  color: rgba(255,255,255,0.35);
+  color: rgba(255,255,255,0.74);
   font-weight: 300;
 }
 .tests-counter-total {
@@ -1387,7 +1402,7 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 }
 .tests-counter-label {
   font-size: .78rem;
-  color: rgba(255,255,255,0.45);
+  color: rgba(255,255,255,0.74);
   margin-right: 2px;
 }
 
@@ -1414,7 +1429,7 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 #categories .stage-card { background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.07); }
 #categories .stage-card:hover { background:rgba(26,86,219,0.12); border-color:rgba(26,86,219,0.35); box-shadow:0 16px 40px rgba(26,86,219,0.18); }
 #categories .stage-title { color:#fff; }
-#categories .stage-sub { color:rgba(255,255,255,0.58); }
+#categories .stage-sub { color:rgba(255,255,255,0.74); }
 #categories .stage-tag { background:rgba(26,86,219,0.2); color:#60a5fa; }
 #categories .stage-icon { background:rgba(26,86,219,0.15); }
 #categories .stage-btn { color:#c9a84c; border-color:rgba(201,168,76,0.3); background:rgba(201,168,76,0.06); }
@@ -1463,7 +1478,7 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 #testimonials .test-card { background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.08); }
 #testimonials .test-card:hover { background:rgba(26,86,219,0.12); border-color:rgba(26,86,219,0.3); box-shadow:0 16px 40px rgba(26,86,219,0.18); }
 #testimonials .test-name { color:#fff; }
-#testimonials .test-text { color:rgba(255,255,255,0.62); }
+#testimonials .test-text { color:rgba(255,255,255,0.74); }
 #testimonials .test-meta { color:#60a5fa; }
 #testimonials .test-stars { color:#fbbf24; }
 #testimonials .rating-badge { background:linear-gradient(135deg,rgba(26,86,219,0.8),rgba(59,130,246,0.8)); box-shadow:0 8px 30px rgba(26,86,219,0.35); }
@@ -1493,7 +1508,7 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 }
 .review-submit-sub {
   font-size: .84rem;
-  color: rgba(255,255,255,0.45);
+  color: rgba(255,255,255,0.74);
   margin-bottom: 24px;
 }
 .rsf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -1513,7 +1528,7 @@ footer { background:var(--dark); padding:60px 5% 30px; }
   resize: none;
 }
 .rsf-field input::placeholder,
-.rsf-field textarea::placeholder { color: rgba(255,255,255,0.3); }
+.rsf-field textarea::placeholder { color: rgba(255,255,255,0.74); }
 .rsf-field input:focus,
 .rsf-field textarea:focus { border-color: rgba(26,86,219,0.7); background: rgba(26,86,219,0.08); }
 /* Star rating */
@@ -1853,14 +1868,8 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
         انضم إلى أكاديميتنا التفاعلية حيث تجد نخبة من المدرسين المختصين في مختلف المواد الدراسية. تعلّم بطريقة ممتعة مع محتوى تفاعلي واختبارات تقييمية.
       </p>
       <div class="hero-btns">
-        <a href="login.html" class="btn-register-hero">📝 سجل الآن</a>
         <a href="#booking" class="btn-primary">🎓 ابدأ رحلتك التعليمية</a>
         <a href="courses.html" class="btn-secondary">📚 الكورسات</a>
-        <a href="files.html" class="btn-secondary">📂 الملفات</a>
-        <a href="free.html" class="btn-secondary">🎁 محتوى مجاني</a>
-        <a href="bylaws.html" class="btn-secondary">📋 اللوائح</a>
-        <a href="join-teacher.html" class="btn-gold">🧑‍🏫 انضم كمعلم</a>
-        <a href="vision.html" class="btn-gold">✨ اكتشف رؤيتنا</a>
       </div>
       <div class="hero-stats" id="hero-stats-bar">
         <div class="hero-stat"><div class="hero-stat-num">—</div><div class="hero-stat-label">جاري التحميل...</div></div>
@@ -1884,7 +1893,8 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
 </section>
 
 <!-- ══ STATS BAR ══ -->
-<section id="statsbar">
+<!-- الأرقام بتظهر في الهيرو بالفعل؛ الشريط ده مخفي عشان ما تتكررش (الكود شغال لو حبيت ترجعه) -->
+<section id="statsbar" style="display:none">
   <div class="stats-grid" id="statsbar-grid">
     <div class="stat-item reveal"><div class="stat-num">—</div><div class="stat-label">جاري التحميل...</div></div>
   </div>
@@ -1915,7 +1925,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
         <span style="background:linear-gradient(135deg,#fbbf24,#f59e0b,#fbbf24);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmerAcad 3s linear infinite;">في أكاديمية سليم</span>
       </h2>
 
-      <p style="font-size:.95rem;color:rgba(255,255,255,0.6);line-height:1.85;margin-bottom:28px;max-width:420px;">
+      <p style="font-size:.95rem;color:rgba(255,255,255,0.74);line-height:1.85;margin-bottom:28px;max-width:420px;">
         نخبة من المدرسين المختصين يجمعون بين الخبرة والأسلوب التفاعلي — يرافقون كل طالب خطوة بخطوة نحو التفوق.
       </p>
 
@@ -1939,7 +1949,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
       <h3 style="font-size:clamp(1.4rem,2vw,1.9rem);font-weight:900;color:#fff;margin-bottom:8px;">
         اختر مدرسك <span style="color:#f59e0b;">المفضل</span>
       </h3>
-      <p style="color:rgba(255,255,255,0.5);font-size:.9rem;">اضغط على أي بطاقة لرؤية التفاصيل والصفوف المتاحة</p>
+      <p style="color:rgba(255,255,255,0.74);font-size:.9rem;">اضغط على أي بطاقة لرؤية التفاصيل والصفوف المتاحة</p>
     </div>
     <div class="teachers-grid" id="teachersGrid" style="max-width:960px;margin:0 auto;"></div>
   </div>
@@ -1962,7 +1972,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
       <h2 style="font-size:clamp(1.4rem,2.5vw,2rem);font-weight:900;color:#fff;line-height:1.3;">
         تعلّم أي شيء،<br><span style="background:linear-gradient(135deg,#fbbf24,#f59e0b,#fbbf24);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmerGold 3s linear infinite;">في أي وقت</span>
       </h2>
-      <p style="color:rgba(255,255,255,0.55);font-size:.88rem;margin-top:8px;max-width:420px;line-height:1.7;">من التعليم المدرسي إلى اللغات والمهارات —<br>كل الكورسات في مكان واحد</p>
+      <p style="color:rgba(255,255,255,0.74);font-size:.88rem;margin-top:8px;max-width:420px;line-height:1.7;">من التعليم المدرسي إلى اللغات والمهارات —<br>كل الكورسات في مكان واحد</p>
     </div>
     <a href="courses.html" id="more-courses-link" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border:2px solid rgba(96,165,250,0.5);border-radius:50px;color:#60a5fa;font-weight:700;font-size:.88rem;text-decoration:none;transition:all .25s;white-space:nowrap;flex-shrink:0;" onmouseover="this.style.background='rgba(26,86,219,0.3)';this.style.color='#fff';this.style.borderColor='#60a5fa';" onmouseout="this.style.background='transparent';this.style.color='#60a5fa';this.style.borderColor='rgba(96,165,250,0.5)';">
       مزيد من الكورسات ←
@@ -2462,7 +2472,10 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
 
   <!-- ═══ فورم إضافة رأي جديد ═══ -->
   <div class="review-submit-wrap">
-    <div class="review-submit-box">
+    <div style="text-align:center;">
+      <button type="button" class="btn-secondary review-toggle-btn" onclick="var b=document.getElementById('review-submit-box');var o=b.style.display==='none';b.style.display=o?'':'none';this.setAttribute('aria-expanded',o);if(o)b.scrollIntoView({behavior:'smooth',block:'center'});" aria-expanded="false" aria-controls="review-submit-box">✍️ شاركنا رأيك</button>
+    </div>
+    <div class="review-submit-box" id="review-submit-box" style="display:none;margin-top:20px;">
       <div class="review-submit-title">✍️ شاركنا رأيك</div>
       <p class="review-submit-sub">رأيك يساعدنا نتحسن — سيتم مراجعته قبل النشر</p>
       <div class="rsf-row">
@@ -2512,17 +2525,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
   </div>
 
   <div class="contact-panels">
-
-    <!-- Panel 1 — image RIGHT (normal order: content right, image left) -->
-    <!-- In RTL: grid goes right→left so col1=right col2=left -->
-    <!-- We want: content on RIGHT side, image on LEFT side like the screenshot -->
-    <div class="contact-panel reveal">
-      <!-- Image: left side -->
-      <div class="contact-panel-img">
-        <img loading="lazy" decoding="async" src="images/contact-section.webp" alt="تواصل مع أكاديمية سليم">
-        <div class="contact-panel-img-overlay"></div>
-        <div class="sb-panel-num">01</div>
-      </div>
+    <div class="contact-panel contact-compact reveal">
       <!-- Content: right side -->
       <div class="contact-panel-body reveal-right">
         <div class="sb-panel-tag">✦ طرق التواصل</div>
@@ -2537,12 +2540,6 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
           </a>
         </div>
       </div>
-    </div>
-
-    <div class="contact-panel-divider"></div>
-
-    <!-- Panel 2 — form on LEFT, image on RIGHT (reverse) -->
-    <div class="contact-panel reverse reveal">
       <!-- Content: left side (order:1 by .reverse) -->
       <div class="contact-panel-body reveal-left">
         <div class="sb-panel-tag">✦ ابعتلنا رسالة</div>
@@ -2581,14 +2578,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
           </button>
         </div>
       </div>
-      <!-- Image: right side (order:2 by .reverse) -->
-      <div class="contact-panel-img">
-        <img loading="lazy" decoding="async" src="images/contact-section1.webp" alt="تواصل معنا">
-        <div class="contact-panel-img-overlay"></div>
-        <div class="sb-panel-num">02</div>
-      </div>
     </div>
-
   </div><!-- end contact-panels -->
 </section>
 
@@ -2604,33 +2594,12 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
 
 <!-- CTA -->
 <section id="cta-sec">
-  <div class="cta-inner">
-    <div class="cta-left">
-      <div class="cta-left-icon">👤</div>
-      <h3>جاهز لبدء رحلتك التعليمية؟</h3>
-      <p>اضغط أدناه للانتقال إلى صفحة الحجز وإكمال نموذج التسجيل</p>
-      <a href="#booking" class="btn-primary" style="width:100%;justify-content:center;">← الانتقال إلى صفحة الحجز</a>
-      <div style="margin-top:12px;font-size:.8rem;color:var(--gray);">🔒 حجز آمن ومحمي</div>
-    </div>
-    <div class="cta-right">
-      <div class="cta-right-badge">👥 انضم إلى أكاديمية سليم</div>
-      <h2>ابدأ رحلتك التعليمية اليوم</h2>
-      <div class="cta-right-items">
-        <div class="cta-item">
-          <div class="cta-item-icon">🎓</div>
-          <div><div class="cta-item-title">للطلاب</div><div class="cta-item-sub">تعلم من أفضل المدرسين مع شهادات معتمدة بعد إتمام الكورس.</div></div>
-        </div>
-        <div class="cta-item">
-          <div class="cta-item-icon">📱</div>
-          <div><div class="cta-item-title">للأهالي</div><div class="cta-item-sub">تابع تقدم ابنك واحجز حصصه بكل سهولة عبر واتساب.</div></div>
-        </div>
-      </div>
-      <div class="cta-contact">
-        <div style="font-weight:700;font-size:.9rem;margin-top:8px;">للأسئلة والاستفسارات:</div>
-        <div class="cta-contact-item">📞 <a href="tel:+201039750395">+201039750395</a></div>
-        <div class="cta-contact-item">💬 <a href="https://wa.me/201039750395" target="_blank">تواصل على واتساب</a></div>
-        <div class="cta-contact-item">🕐 <span>طوال أيام الأسبوع · 6:00 ص – 12:00 ص</span></div>
-      </div>
+  <div class="cta-band reveal">
+    <h2>جاهز تبدأ <span>رحلتك التعليمية</span>؟</h2>
+    <p>احجز حصتك في دقيقة — أو كلّمنا على واتساب ونساعدك تختار الأنسب ليك.</p>
+    <div class="cta-band-btns">
+      <a href="#booking" class="btn-primary">🎓 احجز حصتك الآن</a>
+      <a href="https://wa.me/201039750395" target="_blank" rel="noopener" class="btn-gold">💬 تواصل على واتساب</a>
     </div>
   </div>
 </section>
@@ -3701,17 +3670,27 @@ function switchSession(s) {
         if (s.id === 'pricing_visible' && s.value.visible === false) {
           var sec = document.getElementById('pricing');
           if (sec) sec.style.display = 'none';
-          // إخفاء رابط الأسعار من القائمة
-          document.querySelectorAll('a[href="#pricing"]').forEach(function(a){ a.style.display='none'; });
+          // إخفاء روابط الأسعار (حتى اللي بتتحمّل بعدين من القائمة) عن طريق class
+          document.documentElement.classList.add('no-pricing');
+          if (window.fitNav) window.fitNav();
         }
         if (s.id === 'booking_visible' && s.value.visible === false) {
           var sec = document.getElementById('booking');
           if (sec) sec.style.display = 'none';
-          document.querySelectorAll('a[href="#booking"]').forEach(function(a){ a.style.display='none'; });
+          // فورم الحجز مخفي → زراير "احجز" تفتح واتساب برسالة حجز جاهزة بدل ما تختفي
+          window.__bookingViaWhatsApp = true;
         }
       });
     } catch(e) {}
   }
+
+  document.addEventListener('click', function(e) {
+    if (!window.__bookingViaWhatsApp) return;
+    var a = e.target.closest && e.target.closest('a[href="#booking"]');
+    if (!a) return;
+    e.preventDefault();
+    window.open('https://wa.me/201039750395?text=' + encodeURIComponent('السلام عليكم، أريد حجز حصة في أكاديمية سليم'), '_blank', 'noopener');
+  });
 
   // ── 1ب. تحميل شريط التنقل (Navbar) من Supabase ──
   var NAV_COLOR_MAP = { blue: 'var(--blue)', green: 'var(--green)', gold: 'var(--gold)' };
