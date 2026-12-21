@@ -12,7 +12,7 @@
   // ══════════════════════════════════════════════════════════
   var SUPABASE_URL = 'https://hjhoudwknwnxfndrgpfe.supabase.co';
   var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqaG91ZHdrbndueGZuZHJncGZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ3ODQ5MTksImV4cCI6MjA5MDM2MDkxOX0.QBRbZ0EewBc2FDX1D5v_bdwm_j0hGZ7s6jEgrCyJl2s';
-  var WA_NUMBER   = '201012142749';
+  var WA_NUMBER   = '201039750395';
 
   // ══════════════════════════════════════════════════════════
   // STATE (per instance — stored on container element)

@@ -10,7 +10,7 @@
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { console.warn('[SW] OneSignal SW not loaded', e); }
 
 // ── اسم الـ Cache — غيّر الرقم عند أي تحديث للموقع ──
-const CACHE_NAME    = 'selimacademy-v10';
+const CACHE_NAME    = 'selimacademy-v11';
 const OFFLINE_PAGE  = '/offline.html';
 
 // ── الملفات التي تُحفظ فوراً عند تثبيت الـ SW ──
