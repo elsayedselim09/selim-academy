@@ -2,6 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://hjhoudwknwnxfndrgpfe.supabase.co" crossorigin>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- ══ Security Headers ══ -->
 <meta http-equiv="Referrer-Policy" content="no-referrer">
@@ -19,7 +23,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="/icon-512x512.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <!-- Supabase SDK من CDN — لا يحتاج npm -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <style>
 @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
 @keyframes pulse  { 0%,100%{opacity:1} 50%{opacity:.4} }
@@ -827,6 +831,8 @@ body{font-family:'Cairo',sans-serif;background:var(--gray-light);color:var(--dar
     OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.init({
         appId: "a648d9bc-609b-43a0-9c8e-587b751c3631",
+        serviceWorkerPath: "sw.js",
+        serviceWorkerParam: { scope: "/" },
         safari_web_id: "web.onesignal.auto.2e77cfdc-f6e8-4572-82d4-363b6713f2bc",
         notifyButton: { enable: false },
         promptOptions: {
@@ -4657,7 +4663,6 @@ async function openSubDetailModal(reqId) {
 
 
 <!-- ══ Push Notifications Init ══ -->
-<script src="/push-init.js"></script>
 <script>
   // تهيئة Push Notifications بعد تسجيل الدخول مباشرة
   sb.auth.onAuthStateChange(async (event, session) => {

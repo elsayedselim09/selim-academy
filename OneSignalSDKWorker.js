@@ -1,1 +1,2 @@
-importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
+// الـ SW الموحّد (/sw.js) بيحمّل OneSignal بنفسه — الملف باقي للتوافق مع التسجيلات القديمة فقط
+importScripts('/sw.js');

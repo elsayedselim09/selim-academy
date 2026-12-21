@@ -6,8 +6,11 @@
  * ═══════════════════════════════════════════════════════
  */
 
+// ── OneSignal: نفس الـ SW يخدم إشعاراته (بدل ما يتنافس SW تاني على نفس النطاق) ──
+try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { console.warn('[SW] OneSignal SW not loaded', e); }
+
 // ── اسم الـ Cache — غيّر الرقم عند أي تحديث للموقع ──
-const CACHE_NAME    = 'selimacademy-v7';
+const CACHE_NAME    = 'selimacademy-v8';
 const OFFLINE_PAGE  = '/offline.html';
 
 // ── الملفات التي تُحفظ فوراً عند تثبيت الـ SW ──
@@ -28,6 +31,7 @@ const CACHEABLE_ORIGINS = [
   'https://fonts.googleapis.com',
   'https://fonts.gstatic.com',
   'https://cdnjs.cloudflare.com',
+  'https://cdn.jsdelivr.net',   // نسخ مثبّتة (pinned) فآمن نعمل لها cache-first
 ];
 
 // ══════════════════════════════════════
@@ -118,8 +122,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // ── استراتيجية 4: Network Only لباقي الطلبات ──
-  event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_PAGE)));
+  // ── باقي الطلبات (API وغيرها): نسيبها للمتصفح مباشرة بدون وسيط ──
+  return;
 });
 
 // ══════════════════════════════════════
@@ -196,6 +200,9 @@ self.addEventListener('push', event => {
   try { data = event.data.json(); }
   catch { data = { title: '🔔 أكاديمية سليم', body: event.data.text() }; }
 
+  // إشعارات OneSignal يتعامل معها الـ SDK بتاعها
+  if (data && data.custom) return;
+
   const { title, body, tag, zoom, sessionId, type } = data;
 
   const actions = (type === 'start' && zoom)
@@ -215,7 +222,7 @@ self.addEventListener('push', event => {
       requireInteraction: true,
       vibrate           : [200, 100, 200, 100, 200],
       actions,
-      data              : { zoom: zoom || '', sessionId, type },
+      data              : { zoom: zoom || data.zoomUrl || '', sessionId, type, url: data.url || '', _selim: true },
     })
   );
 });
@@ -224,15 +231,18 @@ self.addEventListener('push', event => {
 //  نقر المستخدم على الإشعار
 // ══════════════════════════════════════
 self.addEventListener('notificationclick', event => {
+  if (!(event.notification.data || {})._selim) return; // OneSignal يتعامل معه
   event.notification.close();
   const { action } = event;
-  const { zoom, sessionId } = event.notification.data || {};
+  const nd = event.notification.data || {};
+  if (!nd._selim) return; // إشعار OneSignal
+  const { zoom, sessionId, url } = nd;
 
   if (action === 'dismiss') return;
 
   const target = (action === 'join' && zoom)
     ? zoom
-    : `${self.location.origin}/dashboard.html#sessions`;
+    : (url || `${self.location.origin}/dashboard.html#sessions`);
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {

@@ -35,13 +35,8 @@
           console.error('[PWA] Service Worker registration failed:', error);
         });
 
-      var refreshing = false;
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (!refreshing) {
-          refreshing = true;
-          window.location.reload();
-        }
-      });
+      // ملاحظة: أُلغي الـ reload التلقائي عند تغيّر الـ controller — كان بيعيد تحميل الصفحة
+      // كل مرة يتبدل فيها الـ SW (ومع OneSignal ده كان بيحصل كتير). الصفحات network-first أصلاً.
     });
   }
 

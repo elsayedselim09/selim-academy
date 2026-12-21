@@ -2,6 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://hjhoudwknwnxfndrgpfe.supabase.co" crossorigin>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- ══ Security Headers ══ -->
 <!-- X-Frame-Options: set via server HTTP header, not meta -->
@@ -14,7 +18,7 @@
 <link rel="apple-touch-icon" href="https://www.selimacademy.com/icon-192x192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="https://www.selimacademy.com/icon-192x192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 <style>
@@ -1061,6 +1065,8 @@ body { font-family:'Cairo',sans-serif; background:#F1F5F9; color:var(--dark); di
     OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.init({
         appId: "a648d9bc-609b-43a0-9c8e-587b751c3631",
+        serviceWorkerPath: "sw.js",
+        serviceWorkerParam: { scope: "/" },
         safari_web_id: "web.onesignal.auto.2e77cfdc-f6e8-4572-82d4-363b6713f2bc",
         notifyButton: { enable: false },
         promptOptions: {

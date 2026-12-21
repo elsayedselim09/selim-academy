@@ -10,6 +10,10 @@
   gtag("config", "G-L6VC6WK189");
 </script>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://hjhoudwknwnxfndrgpfe.supabase.co" crossorigin>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <meta name="google-site-verification" content="1r542uW4eXyHqclun7ylKGNeYMiQ3VN_nA1tcr2lZIE" />
 
@@ -1521,7 +1525,7 @@ footer { background:var(--dark); padding:60px 5% 30px; }
 
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 
 <script>
 // ── شريط الإحصائيات الديناميكي ──
@@ -1854,7 +1858,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
     </div>
     <div class="hero-left">
       <div class="hero-visual-card">
-        <img src="images/hero-visual-main.webp" alt="أكاديمية سليم">
+        <img fetchpriority="high" decoding="async" src="images/hero-visual-main.webp" alt="أكاديمية سليم">
         <div class="hero-visual-overlay"></div>
       </div>
       <div class="hero-float hero-float-1">
@@ -2025,7 +2029,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
 <section id="categories">
   <div class="stages-hero reveal">
     <div class="stages-hero-img">
-      <img src="images/academic-stages.webp" alt="المراحل الدراسية">
+      <img loading="lazy" decoding="async" src="images/academic-stages.webp" alt="المراحل الدراسية">
       <div class="stages-hero-fade"></div>
     </div>
     <div class="stages-hero-content">
@@ -2393,7 +2397,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
       <a href="https://wa.me/201039750395" target="_blank" class="btn-primary" style="width:fit-content;display:inline-flex;align-items:center;gap:8px;">💬 تواصل معنا الآن</a>
     </div>
     <div class="tests-hero-img">
-      <img src="images/testimonials.webp" alt="آراء الطلاب والأهالي">
+      <img loading="lazy" decoding="async" src="images/testimonials.webp" alt="آراء الطلاب والأهالي">
       <div class="tests-hero-fade"></div>
     </div>
   </div>
@@ -2505,7 +2509,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
     <div class="contact-panel reveal">
       <!-- Image: left side -->
       <div class="contact-panel-img">
-        <img src="images/contact-section.webp" alt="تواصل مع أكاديمية سليم">
+        <img loading="lazy" decoding="async" src="images/contact-section.webp" alt="تواصل مع أكاديمية سليم">
         <div class="contact-panel-img-overlay"></div>
         <div class="sb-panel-num">01</div>
       </div>
@@ -2569,7 +2573,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
       </div>
       <!-- Image: right side (order:2 by .reverse) -->
       <div class="contact-panel-img">
-        <img src="images/contact-section1.webp" alt="تواصل معنا">
+        <img loading="lazy" decoding="async" src="images/contact-section1.webp" alt="تواصل معنا">
         <div class="contact-panel-img-overlay"></div>
         <div class="sb-panel-num">02</div>
       </div>
@@ -3268,7 +3272,7 @@ async function renderTeachers() {
     grid.innerHTML = teachers.map(function(t) {
       var initials = ini(t.full_name);
       var avatarHtml = t.avatar_url
-        ? '<img src="' + t.avatar_url + '" alt="' + (t.full_name||'') + '">'
+        ? '<img loading="lazy" decoding="async" src="' + t.avatar_url + '" alt="' + (t.full_name||'') + '">'
         : initials;
       var expBadge  = (t.experience_years && t.experience_years.trim()) ? t.experience_years + ' خبرة' : '';
       var specText  = (t.specialization  && t.specialization.trim())   ? t.specialization   : 'تخصص متنوع';
@@ -3340,7 +3344,7 @@ async function openTeacherModal(teacherId) {
     // Header — صورة + اسم + تخصص
     var avEl = document.getElementById('tmdl-av');
     if (p.avatar_url) {
-      avEl.innerHTML = '<img src="' + p.avatar_url + '" alt="">';
+      avEl.innerHTML = '<img loading="lazy" decoding="async" src="' + p.avatar_url + '" alt="">';
     } else {
       avEl.textContent = ini(p.full_name);
     }
@@ -3583,19 +3587,22 @@ document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(functi
   revealObserver.observe(el);
 });
 
-// ═══ PARTICLE CANVAS ═══
+// ═══ PARTICLE CANVAS ═══ (مُحسّنة: تبدأ بعد السكرول، تقف لما التاب مخفي، أخف على الموبايل)
 (function() {
   var canvas = document.getElementById('particle-canvas');
+  if (!canvas) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var ctx = canvas.getContext('2d');
   var particles = [];
-  var W, H;
+  var W, H, running = false, started = false, rafId = 0;
+  var isMobile = window.innerWidth < 768;
+  var COUNT = isMobile ? 28 : 60;
+  var LINK = isMobile ? 80 : 100, LINK2 = LINK * LINK;
 
   function resize() {
     W = canvas.width = window.innerWidth;
     H = canvas.height = window.innerHeight;
   }
-  resize();
-  window.addEventListener('resize', resize);
 
   function Particle() {
     this.x = Math.random() * W;
@@ -3603,8 +3610,7 @@ document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(functi
     this.vx = (Math.random() - 0.5) * 0.4;
     this.vy = (Math.random() - 0.5) * 0.4;
     this.r = Math.random() * 1.5 + 0.3;
-    this.alpha = Math.random() * 0.5 + 0.1;
-    this.color = Math.random() > 0.5 ? '26,86,219' : '201,168,76';
+    this.fill = 'rgba(' + (Math.random() > 0.5 ? '26,86,219' : '201,168,76') + ',' + (Math.random() * 0.5 + 0.1) + ')';
   }
   Particle.prototype.update = function() {
     this.x += this.vx;
@@ -3615,44 +3621,53 @@ document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(functi
     if (this.y > H) this.y = 0;
   };
 
-  for (var i = 0; i < 80; i++) particles.push(new Particle());
-
-  var scrolled = false;
-  window.addEventListener('scroll', function() {
-    if (!scrolled && window.scrollY > 200) {
-      scrolled = true;
-      canvas.style.opacity = '0.6';
-    }
-  });
-
   function draw() {
+    if (!running) return;
     ctx.clearRect(0, 0, W, H);
-    particles.forEach(function(p) {
+    var i, j, p, q;
+    for (i = 0; i < particles.length; i++) {
+      p = particles[i];
       p.update();
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(' + p.color + ',' + p.alpha + ')';
+      ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+      ctx.fillStyle = p.fill;
       ctx.fill();
-    });
-    // Draw connections
-    for (var i = 0; i < particles.length; i++) {
-      for (var j = i + 1; j < particles.length; j++) {
-        var dx = particles[i].x - particles[j].x;
-        var dy = particles[i].y - particles[j].y;
-        var dist = Math.sqrt(dx*dx + dy*dy);
-        if (dist < 100) {
+    }
+    ctx.lineWidth = 0.5;
+    for (i = 0; i < particles.length; i++) {
+      p = particles[i];
+      for (j = i + 1; j < particles.length; j++) {
+        q = particles[j];
+        var dx = p.x - q.x, dy = p.y - q.y, d2 = dx*dx + dy*dy;
+        if (d2 < LINK2) {
           ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = 'rgba(26,86,219,' + (0.06 * (1 - dist/100)) + ')';
-          ctx.lineWidth = 0.5;
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = 'rgba(26,86,219,' + (0.06 * (1 - Math.sqrt(d2)/LINK)) + ')';
           ctx.stroke();
         }
       }
     }
-    requestAnimationFrame(draw);
+    rafId = requestAnimationFrame(draw);
   }
-  draw();
+  function play() { if (started && !running && !document.hidden) { running = true; rafId = requestAnimationFrame(draw); } }
+  function pause() { running = false; cancelAnimationFrame(rafId); }
+
+  function start() {
+    if (started) return;
+    started = true;
+    resize();
+    for (var i = 0; i < COUNT; i++) particles.push(new Particle());
+    window.addEventListener('resize', resize, { passive: true });
+    canvas.style.opacity = '0.6';
+    play();
+  }
+
+  function onScroll() {
+    if (window.scrollY > 200) { window.removeEventListener('scroll', onScroll); start(); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('visibilitychange', function() { document.hidden ? pause() : play(); });
 })();
 
 // ═══ FAQ ═══
