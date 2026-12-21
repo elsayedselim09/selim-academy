@@ -501,7 +501,7 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
   </div>
   <hr class="footer-divider">
   <div class="footer-bottom">
-    <div class="footer-copy">© 2025 أكاديمية سليم. جميع الحقوق محفوظة.</div>
+    <div class="footer-copy">© <span class="js-year">2026</span> أكاديمية سليم. جميع الحقوق محفوظة.</div>
     <div class="footer-links-bottom">
       <a href="#">عن الأكاديمية</a>
       <a href="#">سياسة الخصوصية</a>
@@ -1355,5 +1355,6 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
 })();
 </script>
 
+<script id="js-year-script">document.querySelectorAll('.js-year').forEach(function(e){e.textContent=new Date().getFullYear();});</script>
 </body>
 </html>

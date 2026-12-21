@@ -285,8 +285,8 @@
 
       /* موبايل */
       '@media(max-width:640px){' +
-        '#pwa-float-btn{bottom:90px;left:16px;padding:10px 16px 10px 12px;font-size:.85rem;}' +
-        '#pwa-float-btn .pwa-float-label{display:none;}' +
+        '#pwa-float-btn{bottom:84px;left:16px;padding:10px 12px;font-size:.85rem;gap:4px;}' +
+        '#pwa-float-btn .pwa-float-label,#pwa-float-btn .wa-text{display:none;}' +
       '}' +
 
       /* ── Modal تعليمات iOS ── */
@@ -358,8 +358,11 @@
   }
 
   // ── الزرار العائم فوق الواتساب ──
+  var FLOAT_SHOWN_KEY = 'pwa-float-shown';
   function showInstallBanner() {
     if (document.getElementById('pwa-float-btn')) return;
+    // ✅ الزرار العائم يظهر مرة واحدة بس (زرار التثبيت في الهيرو موجود دايماً)
+    try { if (localStorage.getItem(FLOAT_SHOWN_KEY)) return; localStorage.setItem(FLOAT_SHOWN_KEY, String(Date.now())); } catch (e) {}
 
     var btn = document.createElement('button');
     btn.id = 'pwa-float-btn';
@@ -377,6 +380,16 @@
 
     btn.addEventListener('click', triggerInstall);
     installBanner = btn;
+
+    // زرار إغلاق صغير + اختفاء تلقائي بعد 12 ثانية
+    var close = document.createElement('span');
+    close.setAttribute('role', 'button');
+    close.setAttribute('aria-label', 'إغلاق');
+    close.textContent = '✕';
+    close.style.cssText = 'margin-inline-start:8px;opacity:.75;font-size:.85rem;padding:0 4px;cursor:pointer;';
+    close.addEventListener('click', function (e) { e.stopPropagation(); hideInstallBanner(); });
+    btn.appendChild(close);
+    setTimeout(hideInstallBanner, 12000);
   }
 
   function hideInstallBanner() {

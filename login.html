@@ -914,7 +914,7 @@ body {
 
     <!-- FOOTER -->
     <div class="auth-footer">
-      © 2025 أكاديمية سليم · جميع الحقوق محفوظة
+      © <span class="js-year">2026</span> أكاديمية سليم · جميع الحقوق محفوظة
     </div>
 
   </div>
@@ -1646,5 +1646,6 @@ window.addEventListener('load', async function() {
 })();
 </script>
 
+<script id="js-year-script">document.querySelectorAll('.js-year').forEach(function(e){e.textContent=new Date().getFullYear();});</script>
 </body>
 </html>

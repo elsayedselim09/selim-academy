@@ -523,7 +523,7 @@ footer { text-align:center; padding:24px 5% 40px; color:var(--gray); font-size:.
   </div>
 </div>
 
-<footer>© 2026 أكاديمية سليم. جميع الحقوق محفوظة.</footer>
+<footer>© <span class="js-year">2026</span> أكاديمية سليم. جميع الحقوق محفوظة.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script>
@@ -691,5 +691,6 @@ form.addEventListener('submit', async function (e) {
 })();
 </script>
 
+<script id="js-year-script">document.querySelectorAll('.js-year').forEach(function(e){e.textContent=new Date().getFullYear();});</script>
 </body>
 </html>

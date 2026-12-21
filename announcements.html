@@ -346,7 +346,7 @@ footer{background:var(--dark-mid);color:rgba(255,255,255,.7);padding:40px 5% 24p
 <!-- FOOTER -->
 <footer>
   <div class="footer-bottom">
-    <div class="footer-copy">© 2025 أكاديمية سليم. جميع الحقوق محفوظة.</div>
+    <div class="footer-copy">© <span class="js-year">2026</span> أكاديمية سليم. جميع الحقوق محفوظة.</div>
     <a href="index.html" class="footer-back">← العودة للرئيسية</a>
   </div>
 </footer>
@@ -596,5 +596,6 @@ loadAnnouncements();
 })();
 </script>
 
+<script id="js-year-script">document.querySelectorAll('.js-year').forEach(function(e){e.textContent=new Date().getFullYear();});</script>
 </body>
 </html>

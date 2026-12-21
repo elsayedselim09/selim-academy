@@ -204,7 +204,7 @@ footer a{color:var(--sb-gold);text-decoration:none}
 </main>
 
 <footer>
-  <p>© 2025 أكاديمية سليم — جميع الحقوق محفوظة &nbsp;|&nbsp;
+  <p>© <span class="js-year">2026</span> أكاديمية سليم — جميع الحقوق محفوظة &nbsp;|&nbsp;
      <a href="https://wa.me/201039750395">تواصل معنا</a></p>
 </footer>
 
@@ -438,5 +438,6 @@ function showError(msg, detail) {
   } catch(e) {}
 })();
 </script>
+<script id="js-year-script">document.querySelectorAll('.js-year').forEach(function(e){e.textContent=new Date().getFullYear();});</script>
 </body>
 </html>
