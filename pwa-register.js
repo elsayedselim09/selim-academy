@@ -70,6 +70,60 @@
     return /FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok|Twitter/i.test(ua);
   }
 
+  function detectPlatform() {
+    var ua = navigator.userAgent || '';
+    if (isIOS()) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    if (/Firefox\//.test(ua)) return 'firefox-desktop';
+    if (/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua)) return 'mac-safari';
+    return 'desktop-chromium';
+  }
+
+  var SHARE_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1A56DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><rect x="4" y="14" width="16" height="7" rx="2"/></svg>';
+  var ADD_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1A56DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+
+  var INSTALL_HELP = {
+    'ios': {
+      sub: 'على الآيفون والآيباد التثبيت بيتم يدوي بخطوات بسيطة:',
+      steps: [
+        'اضغط على أيقونة <strong>المشاركة</strong> <span class="pwa-ios-share-icon">' + SHARE_SVG + '</span> (في سفاري تحت، وفي كروم جنب شريط العنوان)',
+        'مرّر لتحت واختار <strong>"إضافة إلى الشاشة الرئيسية"</strong> <span class="pwa-ios-add-icon">' + ADD_SVG + '</span> (Add to Home Screen)',
+        'اضغط <strong>"إضافة"</strong> — وهتلاقي أيقونة التطبيق على شاشتك الرئيسية 🎉'
+      ]
+    },
+    'android': {
+      sub: 'من قائمة المتصفح:',
+      steps: [
+        'اضغط على القائمة <strong>⋮</strong> فوق على اليمين (أو ☰ تحت في متصفح سامسونج)',
+        'اختار <strong>"تثبيت التطبيق"</strong> أو <strong>"إضافة إلى الشاشة الرئيسية"</strong>',
+        'اضغط <strong>"تثبيت"</strong> — وهتلاقي التطبيق مع باقي تطبيقاتك 🎉'
+      ]
+    },
+    'desktop-chromium': {
+      sub: 'على الكمبيوتر (Chrome أو Edge):',
+      steps: [
+        'دوّر على أيقونة <strong>التثبيت</strong> (شاشة صغيرة عليها سهم ⬇) في آخر شريط العنوان',
+        'أو من القائمة <strong>⋮</strong> اختار <strong>"حفظ ومشاركة"</strong> ← <strong>"تثبيت الصفحة كتطبيق"</strong> (في Edge: التطبيقات ← تثبيت هذا الموقع كتطبيق)',
+        'اضغط <strong>"تثبيت"</strong> — والتطبيق هيفتح في نافذة لوحده وهيظهر في قائمة البرامج 🎉'
+      ]
+    },
+    'mac-safari': {
+      sub: 'على الماك (سفاري 17 أو أحدث):',
+      steps: [
+        'من شريط القوائم فوق اختار <strong>File (ملف)</strong>',
+        'اختار <strong>"Add to Dock" (إضافة إلى Dock)</strong>',
+        'اضغط <strong>"إضافة"</strong> — والتطبيق هيظهر في الـ Dock 🎉'
+      ]
+    },
+    'firefox-desktop': {
+      sub: 'فايرفوكس على الكمبيوتر مش بيدعم تثبيت المواقع كتطبيقات.',
+      steps: [
+        'افتح الموقع من <strong>Google Chrome</strong> أو <strong>Microsoft Edge</strong> (أو سفاري على الماك)',
+        'وبعدين اضغط زرار <strong>"تثبيت التطبيق"</strong> تاني'
+      ]
+    }
+  };
+
   // ── الدالة المشتركة لتشغيل التثبيت ──
   function triggerInstall() {
     if (deferredPrompt) {
@@ -78,20 +132,18 @@
         console.log('[PWA] User choice:', result.outcome);
         deferredPrompt = null;
         hideInstallBanner();
-        hideHeroBtn();
+        if (result.outcome === 'accepted') hideHeroBtn();
       });
-    } else if (isIOS()) {
-      showIOSInstallModal();
-    } else {
-      // إذا لم يكن الـ prompt متاحًا (مش iOS)، اعرض تعليمات يدوية
-      alert('لتثبيت التطبيق:\nاضغط على قائمة المتصفح (⋮) ثم اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".');
+      return;
     }
+    showInstallHelp(detectPlatform());
   }
 
-  // ── Modal تعليمات التثبيت على iOS ──
-  function showIOSInstallModal() {
+  // ── نافذة تعليمات التثبيت حسب الجهاز ──
+  function showIOSInstallModal() { showInstallHelp('ios'); }
+  function showInstallHelp(kind) {
     if (document.getElementById('pwa-ios-modal')) return;
-
+    var help = INSTALL_HELP[kind] || INSTALL_HELP['desktop-chromium'];
     var inApp = isInAppBrowser();
 
     var overlay = document.createElement('div');
@@ -102,42 +154,25 @@
     if (inApp) {
       warningHtml =
         '<div class="pwa-ios-warning">' +
-          '⚠️ إنت بتفتح الموقع من داخل تطبيق (فيسبوك/إنستجرام أو مشابه)، وده بيمنع التثبيت.<br>' +
-          'اضغط على أيقونة (⋮ أو •••) في أعلى الشاشة، واختر <strong>"فتح في المتصفح"</strong> أو <strong>"Open in Safari"</strong>، وبعدين كرر الخطوات دي.' +
+          '⚠️ إنت فاتح الموقع من جوه تطبيق (فيسبوك/إنستجرام/تيك توك)، وده بيمنع التثبيت.<br>' +
+          'اضغط على (⋮ أو •••) فوق، واختار <strong>"فتح في المتصفح"</strong> (Open in browser / Safari)، وبعدين كرر الخطوات.' +
         '</div>';
     }
 
+    var stepsHtml = help.steps.map(function (t, i) {
+      return '<div class="pwa-ios-step"><div class="pwa-ios-step-num">' + (i + 1) + '</div><div class="pwa-ios-step-text">' + t + '</div></div>';
+    }).join('');
+
     overlay.innerHTML =
-      '<div class="pwa-ios-sheet">' +
+      '<div class="pwa-ios-sheet" role="dialog" aria-modal="true" aria-labelledby="pwa-help-title">' +
         '<button class="pwa-ios-close" aria-label="إغلاق">✕</button>' +
         '<div class="pwa-ios-header">' +
           '<div class="pwa-ios-icon">📲</div>' +
-          '<h3>تثبيت تطبيق أكاديمية سليم</h3>' +
-          '<p>سفاري لا يسمح بالتثبيت التلقائي — اتبع الخطوات البسيطة دي:</p>' +
+          '<h3 id="pwa-help-title">تثبيت تطبيق أكاديمية سليم</h3>' +
+          '<p>' + help.sub + '</p>' +
         '</div>' +
         warningHtml +
-        '<div class="pwa-ios-steps">' +
-          '<div class="pwa-ios-step">' +
-            '<div class="pwa-ios-step-num">1</div>' +
-            '<div class="pwa-ios-step-text">اضغط على أيقونة <strong>المشاركة</strong> ' +
-              '<span class="pwa-ios-share-icon">' +
-                '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1A56DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><rect x="4" y="14" width="16" height="7" rx="2"/></svg>' +
-              '</span> في شريط سفاري السفلي (أو العلوي في الآيباد)' +
-            '</div>' +
-          '</div>' +
-          '<div class="pwa-ios-step">' +
-            '<div class="pwa-ios-step-num">2</div>' +
-            '<div class="pwa-ios-step-text">مرّر لتحت ودوّر على خيار <strong>"إضافة إلى الشاشة الرئيسية"</strong> ' +
-              '<span class="pwa-ios-add-icon">' +
-                '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1A56DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>' +
-              '</span> (Add to Home Screen)' +
-            '</div>' +
-          '</div>' +
-          '<div class="pwa-ios-step">' +
-            '<div class="pwa-ios-step-num">3</div>' +
-            '<div class="pwa-ios-step-text">اضغط <strong>"إضافة"</strong> في أعلى الشاشة، وهتلاقي أيقونة التطبيق ظهرت على شاشتك الرئيسية 🎉</div>' +
-          '</div>' +
-        '</div>' +
+        '<div class="pwa-ios-steps">' + stepsHtml + '</div>' +
         '<button class="pwa-ios-ok-btn">تمام، فهمت</button>' +
       '</div>';
 
@@ -165,13 +200,13 @@
     // 1. مفتوح من أيقونة التطبيق (standalone)
     if (window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true) return true;
-    // 2. تم التثبيت في جلسة سابقة وحفظناه
-    try { return localStorage.getItem(INSTALLED_KEY) === '1'; } catch(e) {}
+    // ملاحظة: مش بنعتمد على localStorage هنا — لو المستخدم شال التطبيق لازم الزرار يرجع
     return false;
   }
 
   function showAllInstallBtns() {
     showHeroBtn();
+    try { if (localStorage.getItem(INSTALLED_KEY) === '1') return; } catch (e) {}
     // الزرار العائم يظهر فقط في الصفحة الرئيسية
     var path = window.location.pathname;
     var isHome = path === '/' || path === '/index.html' || path === '';
@@ -187,24 +222,28 @@
   }
 
   // ── إظهار/إخفاء زرار Hero ──
+  // كل زرار عليه class="pwa-install-trigger" (أو id=hero-install-btn) بيظهر طول ما التطبيق مش متثبت
+  function _installBtns() { return document.querySelectorAll('#hero-install-btn, .pwa-install-trigger'); }
   function showHeroBtn() {
-    var btn = document.getElementById('hero-install-btn');
-    if (btn) {
-      btn.style.display = 'inline-flex';
-    }
+    _installBtns().forEach(function (btn) { btn.style.display = btn.getAttribute('data-display') || 'inline-flex'; });
   }
 
   function hideHeroBtn() {
-    var btn = document.getElementById('hero-install-btn');
-    if (btn) {
-      btn.style.display = 'none';
-    }
+    _installBtns().forEach(function (btn) { btn.style.display = 'none'; });
   }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.pwa-install-trigger');
+    if (!t) return;
+    e.preventDefault();
+    triggerInstall();
+  });
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
     console.log('[PWA] beforeinstallprompt captured');
+    // الحدث ده معناه إن التطبيق مش متثبت (حتى لو كان متثبت قبل كده واتشال)
+    try { localStorage.removeItem(INSTALLED_KEY); } catch (err) {}
 
     // ✅ إظهار زرار Hero دائمًا عند توفر الـ prompt
     showHeroBtn();

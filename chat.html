@@ -10,6 +10,12 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta http-equiv="Referrer-Policy" content="no-referrer">
 <title>أكاديمية سليم | مركز الرسائل</title>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أكاديمية سليم">
 <script>
 // ── حماية من XSS: تهريب النصوص قبل وضعها في HTML ──
 function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
@@ -1531,5 +1537,6 @@ async function registerOneSignal(userId) {
   </div>
 </div>
 
+<script src="/pwa-register.js" defer></script>
 </body>
 </html>
