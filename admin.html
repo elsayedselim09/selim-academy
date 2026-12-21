@@ -5587,7 +5587,7 @@ async function loadTeacherApps() {
       .order('created_at', { ascending:false });
     if (error) throw error;
 
-    S.teacherApps = data || [];
+    S.teacherApps = (data || []).map(r => { const e = escDeep(r); e._raw_video_url = r.video_url; return e; });
 
     const badge = document.getElementById('teacher-apps-badge');
     if (S.teacherApps.length > 0) { badge.textContent = S.teacherApps.length; badge.style.display = 'inline-flex'; }
@@ -5704,9 +5704,9 @@ function openTeacherAppDetail(id) {
     <div style="font-size:.8rem;font-weight:800;color:var(--dark);margin:14px 0 8px">🖥️ الأجهزة المتاحة</div>
     <div style="margin-bottom:10px">${chips(a.equipment)}</div>
 
-    ${a.video_url ? `
+    ${safeUrl(a._raw_video_url) ? `
     <div style="font-size:.8rem;font-weight:800;color:var(--dark);margin:14px 0 8px">🎥 الفيديو التعريفي</div>
-    <a href="${a.video_url}" target="_blank" style="display:inline-block;background:var(--blue-light);color:var(--blue);padding:9px 16px;border-radius:9px;font-size:.83rem;font-weight:700;margin-bottom:10px">▶️ مشاهدة الفيديو</a>` : ''}
+    <a href="${escHtml(safeUrl(a._raw_video_url))}" target="_blank" rel="noopener" style="display:inline-block;background:var(--blue-light);color:var(--blue);padding:9px 16px;border-radius:9px;font-size:.83rem;font-weight:700;margin-bottom:10px">▶️ مشاهدة الفيديو</a>` : ''}
   `;
 
   acts.innerHTML = `
@@ -7470,15 +7470,15 @@ function scRenderReviews() {
   if (!_scReviews.length) { cont.innerHTML = '<div class="empty-box"><div class="ei">⭐</div><div class="et">لا توجد آراء</div></div>'; return; }
   cont.innerHTML = _scReviews.map(r => {
     const stars = '★'.repeat(r.rating || r.stars || 5) + '☆'.repeat(5 - (r.rating || r.stars || 5));
-    const initials = r.student_name?.substring(0,2) || '؟';
+    const initials = escHtml(r.student_name?.substring(0,2) || '؟');
     return `
     <div class="sc-review-item ${r.is_visible === false ? 'opacity-50' : ''}">
       <div class="sc-review-av">${initials}</div>
       <div class="sc-review-body">
-        <div class="sc-review-name">${r.student_name || '—'}</div>
+        <div class="sc-review-name">${escHtml(r.student_name || '—')}</div>
         <div class="sc-review-stars" style="color:var(--gold);">${stars}</div>
-        <div class="sc-review-text">"${r.review_text || r.content || ''}"</div>
-        <div class="sc-review-meta">${r.student_info || r.meta || ''}</div>
+        <div class="sc-review-text">"${escHtml(r.review_text || r.content || '')}"</div>
+        <div class="sc-review-meta">${escHtml(r.student_info || r.meta || '')}</div>
       </div>
       <div class="sc-review-acts">
         <button class="btn-ed" onclick="scOpenEditReview('${r.id}')">✏️ تعديل</button>
@@ -8625,19 +8625,19 @@ function scRenderPendingReviews() {
   }
   cont.innerHTML = _pendingReviews.map(r => {
     const stars = '★'.repeat(r.rating || 5) + '☆'.repeat(5 - (r.rating || 5));
-    const initials = (r.student_name || '؟').substring(0, 2);
+    const initials = escHtml((r.student_name || '؟').substring(0, 2));
     const date = r.created_at ? new Date(r.created_at).toLocaleDateString('ar-EG') : '';
     return `
     <div class="sc-pending-item" id="pr-${r.id}">
       <div class="sc-pending-av">${initials}</div>
       <div class="sc-review-body" style="flex:1;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-          <span class="sc-review-name">${r.student_name || '—'}</span>
-          <span style="font-size:.74rem;color:var(--gray);">${r.student_title || ''}</span>
+          <span class="sc-review-name">${escHtml(r.student_name || '—')}</span>
+          <span style="font-size:.74rem;color:var(--gray);">${escHtml(r.student_title || '')}</span>
           <span style="font-size:.73rem;color:var(--gray);margin-right:auto;">${date}</span>
         </div>
         <div class="sc-review-stars">${stars}</div>
-        <div class="sc-review-text" style="margin-top:6px;">"${r.review_text || ''}"</div>
+        <div class="sc-review-text" style="margin-top:6px;">"${escHtml(r.review_text || '')}"</div>
       </div>
       <div class="sc-review-acts">
         <button class="btn-ok" onclick="scApprovePendingReview('${r.id}')">✅ نشر</button>
@@ -8727,19 +8727,19 @@ function scRenderMessages() {
     <div class="sc-msg-item ${isNew ? 'is-new' : ''}" id="msg-${m.id}">
       <div class="sc-msg-header">
         <div>
-          <div class="sc-msg-name">👤 ${m.sender_name || '—'}</div>
-          <div class="sc-msg-phone">📞 ${m.phone || '—'}</div>
+          <div class="sc-msg-name">👤 ${escHtml(m.sender_name || '—')}</div>
+          <div class="sc-msg-phone">📞 ${escHtml(m.phone || '—')}</div>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
           ${statusBadge}
           <span class="sc-msg-date">${date}</span>
         </div>
       </div>
-      ${m.subject ? `<span class="sc-msg-subject">📚 ${m.subject}</span>` : ''}
-      <div class="sc-msg-text">${m.message || ''}</div>
+      ${m.subject ? `<span class="sc-msg-subject">📚 ${escHtml(m.subject)}</span>` : ''}
+      <div class="sc-msg-text">${escHtml(m.message || '')}</div>
       <div class="sc-msg-acts">
         ${m.phone ? `<a href="https://wa.me/${m.phone.replace(/[^0-9]/g,'')}" target="_blank" class="btn-ok" style="text-decoration:none;">💬 رد على واتساب</a>` : ''}
-        ${m.phone ? `<a href="tel:${m.phone}" class="btn-ed" style="text-decoration:none;">📞 اتصل</a>` : ''}
+        ${m.phone ? `<a href="tel:${escHtml(m.phone.replace(/[^0-9+]/g,''))}" class="btn-ed" style="text-decoration:none;">📞 اتصل</a>` : ''}
         ${isNew ? `<button class="btn-pr" style="background:var(--green-light);color:var(--green);border:1px solid #6EE7B7;cursor:pointer;" onclick="scMarkMessageReplied('${m.id}')">✅ تم الرد</button>` : ''}
         <button class="btn-rm" onclick="scDeleteMessage('${m.id}')">🗑️ حذف</button>
       </div>
@@ -9897,7 +9897,18 @@ function fmtDateAdmin(d) {
   return new Date(d).toLocaleDateString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
 }
 function escHtml(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+// ✅ تهريب كل النصوص في سجل جاي من نموذج عام (حماية من XSS)
+function escDeep(v) {
+  if (typeof v === 'string') return escHtml(v);
+  if (Array.isArray(v)) return v.map(escDeep);
+  if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = escDeep(v[k]); return o; }
+  return v;
+}
+function safeUrl(u) {
+  const x = String(u || '').trim();
+  return /^https?:\/\//i.test(x) ? x : '';
 }
 
 // تحميل comm badge عند فتح الـ admin

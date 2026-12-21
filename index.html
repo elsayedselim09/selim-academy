@@ -1538,10 +1538,10 @@ async function loadStatsBar() {
     var db = window._sb;
     if (!db) return;
     var results = await Promise.all([
-      db.from('page_views').select('id', { count: 'exact', head: true }),
+      db.rpc('get_total_visits'),
       db.from('site_stats').select('*').eq('is_visible', true).order('sort_order')
     ]);
-    var totalVisits = results[0].count || 0;
+    var totalVisits = Number(results[0].data) || 0;
     var stats = results[1].data || [];
     _statsData = { totalVisits: totalVisits, stats: stats };
     if (!stats.length) return;
@@ -3847,13 +3847,14 @@ function switchSession(s) {
       var colors = ['#1A56DB','#0E9F6E','#F59E0B','#8B5CF6','#EF4444','#0EA5E9'];
       grid.innerHTML = data.map(function(r, i) {
         var stars = '★'.repeat(r.rating || r.stars || 5) + '☆'.repeat(5-(r.rating||r.stars||5));
-        var initials = r.student_name ? r.student_name.substring(0,2) : '؟';
-        var text = r.review_text || r.content || '';
-        var meta = r.student_title || '';
+        var _e = function(v){ return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); };
+        var initials = _e(r.student_name ? r.student_name.substring(0,2) : '؟');
+        var text = _e(r.review_text || r.content || '');
+        var meta = _e(r.student_title || '');
         return '<div class="test-card">' +
           '<div class="test-header">' +
           '<div class="test-av" style="background:' + colors[i % colors.length] + ';">' + initials + '</div>' +
-          '<div><div class="test-name">' + (r.student_name||'') + '</div>' +
+          '<div><div class="test-name">' + _e(r.student_name||'') + '</div>' +
           '<div class="test-stars" style="color:var(--gold);">' + stars + '</div></div>' +
           '</div>' +
           '<p class="test-text">"' + text + '"</p>' +

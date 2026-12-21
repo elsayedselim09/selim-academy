@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://elsayedselim09.github.io/selim-academy/sitemap.xml
+Sitemap: https://www.selimacademy.com/sitemap.xml

@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="https://www.selimacademy.com/icon-192x192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="https://www.selimacademy.com/icon-192x192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="https://www.selimacademy.com/icon-192x192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="/selim-academy/icon-512x512.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512x512.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -1091,43 +1091,25 @@ async function handleLogin() {
 
     var profileData = null;
 
-    if (isStudentNum) {
-      // بحث مباشر برقم الطالب
-      var { data: stuRow, error: stuErr } = await _sb
-        .from('profiles')
-        .select('id, email, student_number')
-        .eq('role', 'student')
-        .eq('student_number', id.trim())
-        .maybeSingle();
+    // ✅ البحث عبر دالة آمنة في Supabase ترجع الإيميل فقط (بدون كشف بيانات الطلاب)
+    var { data: foundEmail, error: lookupErr } = await _sb
+      .rpc('resolve_login_email', { p_identifier: id.trim() });
 
-      if (stuErr) {
-        btn.classList.remove('loading'); btn.disabled = false;
-        showAlert('login-alert','login-alert-msg','حدث خطأ في البحث، من فضلك سجّل دخولك بالبريد الإلكتروني');
-        return;
-      }
-
-      if (!stuRow) {
-        btn.classList.remove('loading'); btn.disabled = false;
-        showAlert('login-alert','login-alert-msg','رقم الطالب غير موجود، تحقق من الرقم أو سجّل دخولك بالبريد الإلكتروني');
-        return;
-      }
-
-      profileData = stuRow;
-    } else {
-      // بحث بالهاتف
-      var { data: phoneProfile, error: phoneErr } = await _sb
-        .from('profiles')
-        .select('id, email')
-        .eq('phone', id.trim())
-        .maybeSingle();
-
-      if (phoneErr || !phoneProfile) {
-        btn.classList.remove('loading'); btn.disabled = false;
-        showAlert('login-alert','login-alert-msg','رقم الهاتف غير مسجل، تحقق من الرقم أو سجّل دخولك بالبريد الإلكتروني');
-        return;
-      }
-      profileData = phoneProfile;
+    if (lookupErr) {
+      btn.classList.remove('loading'); btn.disabled = false;
+      showAlert('login-alert','login-alert-msg','حدث خطأ في البحث، من فضلك سجّل دخولك بالبريد الإلكتروني');
+      return;
     }
+
+    if (!foundEmail) {
+      btn.classList.remove('loading'); btn.disabled = false;
+      showAlert('login-alert','login-alert-msg', isStudentNum
+        ? 'رقم الطالب غير موجود، تحقق من الرقم أو سجّل دخولك بالبريد الإلكتروني'
+        : 'رقم الهاتف غير مسجل، تحقق من الرقم أو سجّل دخولك بالبريد الإلكتروني');
+      return;
+    }
+
+    profileData = { email: foundEmail };
 
     if (!profileData || !profileData.email) {
       btn.classList.remove('loading'); btn.disabled = false;
@@ -1449,24 +1431,7 @@ async function handleRegister() {
     }
     await _sb.from('profiles').upsert(profilePayload);
 
-    // ── توليد رقم الطالب تلقائياً عند التسجيل ──
-    if (role === 'student' && data.user) {
-      try {
-        var year = new Date().getFullYear();
-        var { data: maxRow } = await _sb
-          .from('profiles')
-          .select('student_number')
-          .eq('role','student')
-          .not('student_number','is',null)
-          .order('student_number',{ascending:false})
-          .limit(1);
-        var lastSeq = (maxRow && maxRow.length && maxRow[0].student_number)
-          ? parseInt(String(maxRow[0].student_number).slice(4))
-          : 0;
-        var newNum = parseInt(String(year) + String(lastSeq + 1));
-        await _sb.from('profiles').update({ student_number: newNum }).eq('id', data.user.id);
-      } catch(numErr) { console.warn('student_number gen error', numErr); }
-    }
+    // رقم الطالب بيتولّد تلقائياً من قاعدة البيانات (trigger: generate_student_number)
   }
 
   // ── Step 4: تسجيل الدخول تلقائياً فوراً بعد إنشاء الحساب ──
