@@ -185,6 +185,9 @@ body{font-family:'Cairo',sans-serif;background:#F1F5F9;color:var(--dark);directi
 </div>
 
 <script>
+function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function _u(u){u=String(u??'').trim();return _h(/^(https?:|mailto:|tel:|\/|#|[\w.-]+\.html)/i.test(u)?u:'#');}
+
 const sb = supabase.createClient(
   'https://hjhoudwknwnxfndrgpfe.supabase.co',
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqaG91ZHdrbndueGZuZHJncGZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ3ODQ5MTksImV4cCI6MjA5MDM2MDkxOX0.QBRbZ0EewBc2FDX1D5v_bdwm_j0hGZ7s6jEgrCyJl2s'
@@ -337,13 +340,13 @@ function renderMap() {
 function buildOptionContent(text, imgUrl) {
   if (imgUrl && text) {
     return `<div style="display:flex;flex-direction:column;gap:8px;flex:1">
-      <span>${text}</span>
-      <img class="opt-img" src="${imgUrl}" onclick="zoomImage(event,'${imgUrl}')">
+      <span>${_h(text)}</span>
+      <img class="opt-img" src="${_h(imgUrl)}" onclick="zoomImage(event,'${_h(String(imgUrl).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}')">
     </div>`;
   } else if (imgUrl) {
-    return `<img class="opt-img" src="${imgUrl}" onclick="zoomImage(event,'${imgUrl}')" style="max-width:220px;max-height:160px">`;
+    return `<img class="opt-img" src="${_h(imgUrl)}" onclick="zoomImage(event,'${_h(String(imgUrl).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}')" style="max-width:220px;max-height:160px">`;
   } else {
-    return `<span class="opt-text">${text || ''}</span>`;
+    return `<span class="opt-text">${_h(text || '')}</span>`;
   }
 }
 
@@ -367,8 +370,8 @@ function showQuestion(idx) {
   document.getElementById('question-area').innerHTML = `
     <div class="question-card">
       <div class="q-number">📌 السؤال ${idx + 1} من ${QUESTIONS.length}</div>
-      ${q.question_text && q.question_text !== 'سؤال مصور' ? `<div class="q-text">${q.question_text}</div>` : ''}
-      ${q.media_url ? `<img src="${q.media_url}" class="q-img" onclick="zoomImage(event,'${q.media_url}')">` : ''}
+      ${q.question_text && q.question_text !== 'سؤال مصور' ? `<div class="q-text">${_h(q.question_text)}</div>` : ''}
+      ${q.media_url ? `<img src="${_h(q.media_url)}" class="q-img" onclick="zoomImage(event,'${_h(String(q.media_url).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}')">` : ''}
       <div class="options">${optsHtml}</div>
     </div>`;
   

@@ -4,6 +4,9 @@
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L6VC6WK189"></script>
 <script>
+function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function _u(u){u=String(u??'').trim();return _h(/^(https?:|mailto:|tel:|\/|#|[\w.-]+\.html)/i.test(u)?u:'#');}
+
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag("js", new Date());
@@ -1590,12 +1593,12 @@ async function loadStatsBar() {
         if (i > 0) html += '<div class="stat-divider"></div>';
         html += '<div class="stat-item" data-idx="' + i + '">'
           + '<span class="stat-item-icon">' + icon + '</span>'
-          + '<div class="stat-num" data-target="' + rawVal + '">'
-          + '<span class="stat-affix">' + prefix + '</span>'
+          + '<div class="stat-num" data-target="' + _h(rawVal) + '">'
+          + '<span class="stat-affix">' + _h(prefix) + '</span>'
           + '<span class="stat-val">0</span>'
-          + '<span class="stat-affix">' + suffix + '</span>'
+          + '<span class="stat-affix">' + _h(suffix) + '</span>'
           + '</div>'
-          + '<div class="stat-label">' + item.label + '</div>'
+          + '<div class="stat-label">' + _h(item.label) + '</div>'
           + '</div>';
       });
       grid.innerHTML = html;
@@ -1618,7 +1621,7 @@ async function loadStatsBar() {
         var suffix = item.suffix || '';
         return '<div class="hero-stat">'
           + '<div class="hero-stat-num">' + prefix + rawVal + suffix + '</div>'
-          + '<div class="hero-stat-label">' + item.label + '</div>'
+          + '<div class="hero-stat-label">' + _h(item.label) + '</div>'
           + '</div>';
       }).join('');
     }
@@ -1802,7 +1805,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
     <!-- الشعار + أزرار التسجيل والواتساب (يمين دائماً) -->
     <div class="nav-logo-group">
       <a href="#hero" class="nav-logo">
-        <div class="nav-logo-icon"><img src="https://www.selimacademy.com/icon-192x192.png" alt="سليم أكاديمية"></div>
+        <div class="nav-logo-icon"><img src="/icon-192x192.png" alt="سليم أكاديمية"></div>
         أكاديمية سليم
       </a>
       <div class="nav-priority-btns">
@@ -2613,7 +2616,7 @@ window.addEventListener('load', function() { setTimeout(loadStatsBar, 400); });
 <footer>
   <div class="footer-top">
     <div>
-      <div class="footer-logo"><div class="footer-logo-icon"><img src="https://www.selimacademy.com/icon-192x192.png" alt="سليم أكاديمية"></div> أكاديمية سليم</div>
+      <div class="footer-logo"><div class="footer-logo-icon"><img src="/icon-192x192.png" alt="سليم أكاديمية"></div> أكاديمية سليم</div>
       <p class="footer-desc">أكاديمية سليم — منصة التعلم التفاعلية التي تجمع بين أفضل المدرسين والطلاب في بيئة تعليمية متكاملة.</p>
       <button type="button" class="pwa-install-trigger footer-install-btn" data-display="inline-flex" style="display:none">📲 حمّل تطبيق الأكاديمية</button>
       <div class="footer-social">
@@ -3868,11 +3871,11 @@ function switchSession(s) {
       if (!data || !data.length) return;
       cont.innerHTML = data.map(function(c) {
         var val = c.link
-          ? '<a href="' + c.link + '" target="_blank">' + c.value + '</a>'
+          ? '<a href="' + _u(c.link) + '" target="_blank">' + _h(c.value) + '</a>'
           : c.value;
         return '<div class="cp-info-card">' +
-          '<div class="cp-info-icon">' + c.icon + '</div>' +
-          '<div><div class="cp-info-label">' + c.label + '</div>' +
+          '<div class="cp-info-icon">' + _h(c.icon) + '</div>' +
+          '<div><div class="cp-info-label">' + _h(c.label) + '</div>' +
           '<div class="cp-info-val">' + val + '</div></div>' +
           '</div>';
       }).join('');
@@ -3891,8 +3894,8 @@ function switchSession(s) {
       if (!data || !data.length) return;
       list.innerHTML = data.map(function(f) {
         return '<div class="faq-item">' +
-          '<div class="faq-q" onclick="toggleFaq(this)">' + f.question + ' <span class="faq-arrow">▼</span></div>' +
-          '<div class="faq-a">' + f.answer + '</div>' +
+          '<div class="faq-q" onclick="toggleFaq(this)">' + _h(f.question) + ' <span class="faq-arrow">▼</span></div>' +
+          '<div class="faq-a">' + _h(f.answer) + '</div>' +
           '</div>';
       }).join('');
     } catch(e) { console.warn('site faq load error:', e); }
@@ -4202,7 +4205,7 @@ function showCfMsg(text, ok) {
       'الأكثر طلباً':'background:rgba(26,86,219,0.1);color:#1A56DB;border:1px solid rgba(26,86,219,0.25);',
       'قريباً':       'background:rgba(245,158,11,0.1);color:#B45309;border:1px solid rgba(245,158,11,0.3);'
     };
-    return '<span style="position:absolute;top:14px;left:14px;font-size:.68rem;font-weight:800;padding:3px 9px;border-radius:20px;'+(s[b]||'')+'">'+b+'</span>';
+    return '<span style="position:absolute;top:14px;left:14px;font-size:.68rem;font-weight:800;padding:3px 9px;border-radius:20px;'+(s[b]||'')+'">'+_h(b)+'</span>';
   }
 
   function buildCard(c) {
@@ -4216,17 +4219,17 @@ function showCfMsg(text, ok) {
     return '<div style="background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,0.07);border:1.5px solid transparent;overflow:hidden;display:flex;flex-direction:column;transition:all .28s;position:relative;" onmouseover="' + hoverOn + '" onmouseout="' + hoverOff + '">'
       + badgeHtml(c.badge)
       + '<div style="padding:22px 18px 16px;flex:1;">'
-      + '<div style="width:52px;height:52px;border-radius:14px;background:#F9FAFB;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:14px;">' + (c.icon||'📚') + '</div>'
-      + '<div style="font-size:.98rem;font-weight:800;color:#111928;margin-bottom:6px;line-height:1.4;">' + c.title + '</div>'
-      + '<div style="font-size:.78rem;color:#6B7280;margin-bottom:10px;">👤 ' + c.instructor + '</div>'
-      + '<div style="font-size:.8rem;color:#6B7280;line-height:1.65;margin-bottom:14px;">' + (c.description||'') + '</div>'
+      + '<div style="width:52px;height:52px;border-radius:14px;background:#F9FAFB;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:14px;">' + _h(c.icon||'📚') + '</div>'
+      + '<div style="font-size:.98rem;font-weight:800;color:#111928;margin-bottom:6px;line-height:1.4;">' + _h(c.title) + '</div>'
+      + '<div style="font-size:.78rem;color:#6B7280;margin-bottom:10px;">👤 ' + _h(c.instructor) + '</div>'
+      + '<div style="font-size:.8rem;color:#6B7280;line-height:1.65;margin-bottom:14px;">' + _h(c.description||'') + '</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">'
-      + '<span style="font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;' + lvStyle(c.level) + '">' + c.level + '</span>'
-      + '<span style="font-size:.72rem;color:#6B7280;background:#F9FAFB;padding:3px 8px;border-radius:6px;">⏱️ ' + c.duration + '</span>'
-      + '<span style="font-size:.72rem;color:#6B7280;background:#F9FAFB;padding:3px 8px;border-radius:6px;">📋 ' + c.sessions + '</span>'
+      + '<span style="font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;' + lvStyle(c.level) + '">' + _h(c.level) + '</span>'
+      + '<span style="font-size:.72rem;color:#6B7280;background:#F9FAFB;padding:3px 8px;border-radius:6px;">⏱️ ' + _h(c.duration) + '</span>'
+      + '<span style="font-size:.72rem;color:#6B7280;background:#F9FAFB;padding:3px 8px;border-radius:6px;">📋 ' + _h(c.sessions) + '</span>'
       + '</div></div>'
       + '<div style="padding:14px 18px 18px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;gap:10px;">'
-      + '<div style="font-size:' + (isComing?'.82':'0.92') + 'rem;font-weight:900;color:' + (isComing?'#6B7280':'#111928') + ';">' + c.price + '</div>'
+      + '<div style="font-size:' + (isComing?'.82':'0.92') + 'rem;font-weight:900;color:' + (isComing?'#6B7280':'#111928') + ';">' + _h(c.price) + '</div>'
       + cardBtn
       + '</div></div>';
   }

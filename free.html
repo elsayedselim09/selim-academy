@@ -282,6 +282,9 @@ body { font-family:'Cairo',sans-serif; background:#F1F5F9; color:var(--dark); di
 
 /* ══ RESPONSIVE ══ */
 @media(max-width:700px) {
+  .top-bar .logo-text,.top-bar .btn-login{white-space:nowrap}
+  .top-bar .btn-login{padding:8px 14px;font-size:.82rem}
+  .top-bar .nav-links .nav-link{display:none}
   .hero-title { font-size:1.7rem }
   .filters-bar { flex-direction:column; align-items:stretch }
   .filter-clear { margin-right:0 }
@@ -303,7 +306,7 @@ body { font-family:'Cairo',sans-serif; background:#F1F5F9; color:var(--dark); di
 <nav class="top-bar">
   <a class="logo" href="index.html">
     <div class="logo-icon">
-      <img src="https://www.selimacademy.com/icon-192x192.png" alt="أكاديمية سليم" onerror="this.parentElement.innerHTML='🎓'">
+      <img src="/icon-192x192.png" alt="أكاديمية سليم" onerror="this.parentElement.innerHTML='🎓'">
     </div>
     <span class="logo-text">أكاديمية سليم</span>
   </a>
@@ -429,6 +432,9 @@ body { font-family:'Cairo',sans-serif; background:#F1F5F9; color:var(--dark); di
 <div id="toast-wrap"></div>
 
 <script>
+function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function _u(u){u=String(u??'').trim();return _h(/^(https?:|mailto:|tel:|\/|#|[\w.-]+\.html)/i.test(u)?u:'#');}
+
 // ══════════════════════════════════════════
 // SUPABASE CLIENT
 // ══════════════════════════════════════════
@@ -766,7 +772,7 @@ function renderSessions() {
             <div class="sess-date-num">${dayNum}</div>
           </div>
           <div style="flex:1;padding-right:12px">
-            <div class="sess-card-title">${s.title||'حصة مجانية'}</div>
+            <div class="sess-card-title">${_h(s.title||'حصة مجانية')}</div>
             <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
               ${statusBadge}
               <span class="free-badge">مجاني</span>
@@ -775,14 +781,14 @@ function renderSessions() {
         </div>
         <div class="sess-card-body">
           <div class="sess-info-row">
-            ${s.subject_name ? `<span class="info-chip blue">📚 ${s.subject_name}</span>` : ''}
+            ${s.subject_name ? `<span class="info-chip blue">📚 ${_h(s.subject_name)}</span>` : ''}
             ${s.duration_minutes ? `<span class="info-chip">⏱️ ${s.duration_minutes} د</span>` : ''}
           </div>
           <div class="sess-teacher">
             <div class="teacher-av">${avHtml}</div>
             <div>
-              <div class="teacher-name">أ. ${teacher.full_name||'معلم'}</div>
-              <div class="teacher-subj">${teacher.specialization||s.subject_name||''}</div>
+              <div class="teacher-name">أ. ${_h(teacher.full_name||'معلم')}</div>
+              <div class="teacher-subj">${_h(teacher.specialization||s.subject_name||'')}</div>
             </div>
           </div>
         </div>
@@ -843,7 +849,7 @@ function renderMatGrid(gridId, list, icon, label, emptyMsg) {
         </div>
         <div class="mat-body">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px">
-            <div class="mat-title">${m.title||'مادة تعليمية'}</div>
+            <div class="mat-title">${_h(m.title||'مادة تعليمية')}</div>
             <span class="free-badge" style="animation:none;flex-shrink:0">مجاني</span>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
@@ -852,8 +858,8 @@ function renderMatGrid(gridId, list, icon, label, emptyMsg) {
           <div class="mat-teacher">
             <div class="teacher-av">${avHtml}</div>
             <div>
-              <div class="teacher-name">أ. ${teacher.full_name||'معلم'}</div>
-              <div class="teacher-subj">${teacher.specialization||''}</div>
+              <div class="teacher-name">أ. ${_h(teacher.full_name||'معلم')}</div>
+              <div class="teacher-subj">${_h(teacher.specialization||'')}</div>
             </div>
           </div>
         </div>

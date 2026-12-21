@@ -171,7 +171,7 @@ footer a{color:var(--sb-gold);text-decoration:none}
 <nav>
   <div class="nav-inner">
     <a href="index.html" class="nav-logo">
-      <img src="https://www.selimacademy.com/icon-192x192.png" alt="أكاديمية سليم">
+      <img src="/icon-192x192.png" alt="أكاديمية سليم">
       أكاديمية سليم
     </a>
     <div class="nav-search-wrap">
@@ -216,6 +216,9 @@ footer a{color:var(--sb-gold);text-decoration:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script>
+function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function _u(u){u=String(u??'').trim();return _h(/^(https?:|mailto:|tel:|\/|#|[\w.-]+\.html)/i.test(u)?u:'#');}
+
 /* ═══════════════════════════════════════
    CONFIG
 ═══════════════════════════════════════ */
@@ -261,7 +264,7 @@ function buildFilter() {
   cats.forEach(c => {
     const cls = c.status === 'coming' ? 'coming' : '';
     const sfx = c.status === 'coming' ? '<span style="font-size:.65rem;opacity:.7;">قريباً</span>' : '';
-    html += `<button class="pill ${cls}" onclick="setFilter('${c.id}',this)">${c.label} ${sfx}</button>`;
+    html += `<button class="pill ${cls}" onclick="setFilter('${c.id}',this)">${_h(c.label)} ${sfx}</button>`;
   });
   bar.innerHTML = html;
 }
@@ -303,20 +306,20 @@ function buildCard(c) {
   const lc    = lvCls(c.level);
   return `
   <div class="card fade-in">
-    ${c.badge ? `<span class="badge ${bc}">${c.badge}</span>` : ''}
+    ${c.badge ? `<span class="badge ${bc}">${_h(c.badge)}</span>` : ''}
     <div class="card-top">
-      <div class="card-icon">${c.icon}</div>
-      <div class="card-title">${c.title}</div>
-      <div class="card-instructor">👤 ${c.instructor}</div>
-      <div class="card-desc">${c.description}</div>
+      <div class="card-icon">${_h(c.icon)}</div>
+      <div class="card-title">${_h(c.title)}</div>
+      <div class="card-instructor">👤 ${_h(c.instructor)}</div>
+      <div class="card-desc">${_h(c.description||'')}</div>
       <div class="card-meta">
-        <span class="level ${lc}">${c.level}</span>
-        <span class="meta-item">⏱️ ${c.duration}</span>
-        <span class="meta-item">📋 ${c.sessions}</span>
+        <span class="level ${lc}">${_h(c.level)}</span>
+        ${c.duration ? `<span class="meta-item">⏱️ ${_h(c.duration)}</span>` : ''}
+        ${c.sessions ? `<span class="meta-item">📋 ${_h(c.sessions)}</span>` : ''}
       </div>
     </div>
     <div class="card-bot">
-      <div class="card-price${soon?' soon':''}">${c.price}</div>
+      <div class="card-price${soon?' soon':''}">${_h(c.price)}</div>
       ${soon
         ? `<button class="btn-sub disabled">قريباً</button>`
         : `<a href="${waURL}" target="_blank" class="btn-sub">💬 اشترك الآن</a>`}
@@ -375,7 +378,7 @@ function render() {
       <div class="cat-hdr">
         <div class="cat-hdr-left">
           <div class="cat-dot" style="background:${cat.color}"></div>
-          <span class="cat-name">${cat.label}</span>
+          <span class="cat-name">${_h(cat.label)}</span>
           <span class="cat-cnt">${list.length} كورس</span>
         </div>
       </div>
@@ -397,7 +400,7 @@ function render() {
         ${comingCats.map(cat => `
           <div class="coming-card">
             <div class="coming-card-icon">${cat.label.split(' ')[0]}</div>
-            <div class="coming-card-title">${cat.label}</div>
+            <div class="coming-card-title">${_h(cat.label)}</div>
             <div class="coming-card-sub">هذا القسم قيد الإعداد — سيُطلق قريباً بكورسات متميزة.</div>
             <span class="soon-tag">⏳ قريباً</span>
           </div>`).join('')}

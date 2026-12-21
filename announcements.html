@@ -251,7 +251,7 @@ footer{background:var(--dark-mid);color:rgba(255,255,255,.7);padding:40px 5% 24p
 <nav id="main-nav">
   <div class="nav-inner">
     <a href="index.html" class="nav-logo">
-      <div class="nav-logo-icon"><img src="https://www.selimacademy.com/icon-192x192.png" alt="أكاديمية سليم"></div>
+      <div class="nav-logo-icon"><img src="/icon-192x192.png" alt="أكاديمية سليم"></div>
       أكاديمية سليم
     </a>
     <ul class="nav-links">
@@ -355,6 +355,9 @@ footer{background:var(--dark-mid);color:rgba(255,255,255,.7);padding:40px 5% 24p
 </footer>
 
 <script>
+function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function _u(u){u=String(u??'').trim();return _h(/^(https?:|mailto:|tel:|\/|#|[\w.-]+\.html)/i.test(u)?u:'#');}
+
 // ══ SUPABASE ══
 const sb = supabase.createClient(
   'https://hjhoudwknwnxfndrgpfe.supabase.co',
@@ -458,7 +461,7 @@ function buildCard(a, idx) {
     ? `<img src="${a.image_url}" alt="${a.title}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=ann-card-img-placeholder>${tm.icon}</div>'">`
     : `<div class="ann-card-img-placeholder">${tm.icon}</div>`;
 
-  const salaryHtml = a.salary ? `<div class="ann-card-salary">💰 ${a.salary}</div>` : '';
+  const salaryHtml = a.salary ? `<div class="ann-card-salary">💰 ${_h(a.salary)}</div>` : '';
 
   const deadlineHtml = a.deadline
     ? `<div class="ann-card-meta"><span>⏰ آخر موعد: ${formatDate(a.deadline)}</span></div>`
@@ -468,17 +471,17 @@ function buildCard(a, idx) {
   <div class="ann-card">
     <div class="ann-card-img">
       ${imgHtml}
-      <div class="ann-card-status ${sm.cls}">${sm.dot} ${sm.label}</div>
+      <div class="ann-card-status ${sm.cls}">${sm.dot} ${_h(sm.label)}</div>
     </div>
     <div class="ann-card-body">
-      <div class="ann-type-badge ${tm.cls}">${tm.icon} ${tm.label}</div>
-      <div class="ann-card-title">${a.title}</div>
-      <div class="ann-card-desc">${a.description || ''}</div>
+      <div class="ann-type-badge ${tm.cls}">${_h(tm.icon)} ${_h(tm.label)}</div>
+      <div class="ann-card-title">${_h(a.title)}</div>
+      <div class="ann-card-desc">${_h(a.description || '')}</div>
       ${salaryHtml}
       ${deadlineHtml}
       <div class="ann-card-meta">
         <span>📅 ${formatDate(a.created_at)}</span>
-        ${a.location ? `<span>📍 ${a.location}</span>` : ''}
+        ${a.location ? `<span>📍 ${_h(a.location)}</span>` : ''}
       </div>
       <div class="ann-card-btns">
         <button class="btn-details" onclick="openMdl(window._annData[${idx}])">🔍 التفاصيل</button>
@@ -511,17 +514,17 @@ function openMdl(a) {
   const infoGrid = infoItems.length
     ? `<div class="mdl-info-grid">${infoItems.map(i => `
         <div class="mdl-info-item">
-          <div class="mdl-info-label">${i.label}</div>
+          <div class="mdl-info-label">${_h(i.label)}</div>
           <div class="mdl-info-val">${i.val}</div>
         </div>`).join('')}
       </div>` : '';
 
   document.getElementById('mdl-content').innerHTML = `
     ${imgHtml}
-    <div class="mdl-type-badge ${tm.cls}">${tm.icon} ${tm.label}</div>
-    <div class="mdl-title">${a.title}</div>
+    <div class="mdl-type-badge ${tm.cls}">${_h(tm.icon)} ${_h(tm.label)}</div>
+    <div class="mdl-title">${_h(a.title)}</div>
     <div class="mdl-status-row ${sm.cls}" style="background:${sm.cls==='status-open'?'#ECFDF5':sm.cls==='status-closed'?'#FEF2F2':'#FFFBEB'}">
-      ${sm.dot} <strong>${sm.label}</strong>
+      ${sm.dot} <strong>${_h(sm.label)}</strong>
     </div>
     <div class="mdl-desc">${(a.description||'').replace(/\n/g,'<br>')}</div>
     ${infoGrid}
