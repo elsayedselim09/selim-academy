@@ -22,6 +22,7 @@ function _h(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function _ja(s){return _h(String(s ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,'\\n'));}
 </script>
 <meta name="robots" content="noindex, nofollow">
+<script src="/ui-icons.js" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
@@ -43,6 +44,26 @@ html{overflow-x:hidden}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Cairo',sans-serif;background:var(--gray-light);color:var(--dark);direction:rtl;overflow-x:hidden}
 
+
+/* ── ICONS (ui-icons.js) ── */
+.nav-icon{display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem}
+.nav-item .uic{opacity:.85}.nav-item.active .uic{opacity:1}
+.stat-icon .uic{width:22px;height:22px}
+.si-gold{color:#B45309}.si-green{color:#047857}.si-red{color:#DC2626}.si-blue{color:var(--blue)}.si-purple{color:#7C3AED}
+.page-title .uic{color:var(--blue);width:1.05em;height:1.05em;vertical-align:-.15em}
+.section-head h3 .uic{color:var(--blue)}
+.empty-box .ei .uic{width:44px;height:44px;color:#94A3B8;stroke-width:1.6}
+.badge .uic{width:1em;height:1em}
+.u-name{white-space:nowrap}
+.data-table td.nowrap,.data-table td:has(> .badge){white-space:nowrap}
+.quick-row{display:flex;flex-wrap:wrap;gap:10px;margin:-8px 0 24px}
+.quick-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;background:var(--white);border:1px solid var(--gray-mid);border-radius:50px;font-family:'Cairo',sans-serif;font-size:.84rem;font-weight:700;color:var(--dark);cursor:pointer;transition:all .2s}
+.quick-chip .uic{color:var(--blue)}
+.quick-chip:hover{border-color:var(--blue);background:var(--blue-light);color:var(--blue);transform:translateY(-1px)}
+.ov-split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:1280px){.ov-split{grid-template-columns:minmax(0,1fr)}}
+.data-table .acts{flex-wrap:nowrap}
+.data-table td{line-height:1.5}
 /* LOADER */
 #loader{position:fixed;inset:0;background:var(--gray-light);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9999}
 .spinner{width:40px;height:40px;border:3px solid var(--gray-mid);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
@@ -218,7 +239,7 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
 .av-big img{width:100%;height:100%;object-fit:cover}
 
 /* WELCOME BANNER */
-.banner{background:linear-gradient(135deg,var(--blue),var(--blue-dark));border-radius:18px;padding:26px 30px;color:#fff;margin-bottom:26px;position:relative;overflow:hidden}
+.banner{background:linear-gradient(135deg,#1A56DB 0%,#1342B0 55%,#0F2E7A 100%);border-radius:18px;padding:22px 28px;box-shadow:0 10px 30px rgba(26,86,219,.22);color:#fff;margin-bottom:26px;position:relative;overflow:hidden}
 .banner::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.07);top:-60px;left:-40px}
 .b-title{font-size:1.25rem;font-weight:900;margin-bottom:5px}
 .b-sub{font-size:.85rem;opacity:.8}
@@ -270,6 +291,13 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
   .header-welcome{font-size:.85rem}
   .header-badge{padding:4px 10px;font-size:.7rem;gap:4px}
   .stats-grid{gap:10px}.fg-row{grid-template-columns:1fr}
+  .stat-card{padding:12px 8px;gap:8px;flex-direction:column;align-items:center;text-align:center}
+  .stat-icon{width:36px;height:36px;border-radius:10px}.stat-num{font-size:1.35rem}.stat-label{font-size:.72rem;line-height:1.4}
+  .stats-grid:has(> .stat-card:nth-child(3):last-child),.stats-grid:has(> .stat-card:nth-child(5):last-child){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .teacher-row{flex-wrap:wrap;gap:10px;padding:14px}
+  #sess-stats-bar{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .teacher-row > div:first-child{display:none!important}
+  .page-title{font-size:1.2rem}
   .courses-grid{grid-template-columns:1fr}
 }
 @media(max-width:380px){
@@ -345,7 +373,7 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
   <div class="sidebar-bottom">
     <div class="user-mini">
       <div class="user-av" id="sidebar-av">م</div>
-      <div><div class="user-mini-name" id="sidebar-name">...</div><div class="user-mini-role">👨‍🏫 مدرس</div></div>
+      <div><div class="user-mini-name" id="sidebar-name">...</div><div class="user-mini-role">🛡️ مدير المنصة</div></div>
     </div>
     <button class="btn-logout" id="btn-switch-teacher" onclick="window.location.href='teacher.html'" style="display:none;background:rgba(26,86,219,.12);color:#1A56DB;margin-bottom:8px">👨‍🏫 التبديل لصفحة المعلم</button>
     <button class="btn-logout" onclick="doLogout()">🚪 تسجيل الخروج</button>
@@ -370,7 +398,7 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
   <!-- OVERVIEW -->
   <div class="page active" id="page-overview">
     <div class="banner">
-      <div class="b-title">أهلاً بك في لوحة التحكم 🎓</div>
+      <div class="b-title" id="banner-title">أهلاً بك في لوحة التحكم</div>
       <div class="b-sub" id="banner-date">تحميل البيانات...</div>
     </div>
 
@@ -392,7 +420,7 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
 
     <!-- Stats Row 2: Platform -->
     <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px">
-      <div class="stat-card" style="cursor:pointer" onclick="goTo('teachers');setTeacherFilter('pending')">
+      <div class="stat-card" style="cursor:pointer" onclick="goTo('teachers');setTeacherFilter('pending',true)">
         <div class="stat-icon si-purple">👨‍🏫</div>
         <div><div class="stat-num" id="s-teacher-pending">—</div><div class="stat-label">معلمون بانتظار الموافقة</div></div>
       </div>
@@ -406,31 +434,17 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
       </div>
     </div>
 
-    <!-- Quick Navigation Cards -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:24px">
-      <div onclick="goTo('requests')" style="background:var(--white);border:1px solid var(--gray-mid);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all .2s" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">
-        <div style="font-size:1.8rem;margin-bottom:8px">📋</div>
-        <div style="font-size:.85rem;font-weight:700;color:var(--dark)">طلبات الاشتراك</div>
-      </div>
-      <div onclick="goTo('courses')" style="background:var(--white);border:1px solid var(--gray-mid);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all .2s" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">
-        <div style="font-size:1.8rem;margin-bottom:8px">📚</div>
-        <div style="font-size:.85rem;font-weight:700;color:var(--dark)">كورسات المعلمين</div>
-      </div>
-      <div onclick="goTo('sessions')" style="background:var(--white);border:1px solid var(--gray-mid);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all .2s" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">
-        <div style="font-size:1.8rem;margin-bottom:8px">🗓️</div>
-        <div style="font-size:.85rem;font-weight:700;color:var(--dark)">حصص اليوم</div>
-      </div>
-      <div onclick="goTo('teachers')" style="background:var(--white);border:1px solid var(--gray-mid);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all .2s" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">
-        <div style="font-size:1.8rem;margin-bottom:8px">👨‍🏫</div>
-        <div style="font-size:.85rem;font-weight:700;color:var(--dark)">المعلمون</div>
-      </div>
-      <div onclick="goTo('students')" style="background:var(--white);border:1px solid var(--gray-mid);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all .2s" onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">
-        <div style="font-size:1.8rem;margin-bottom:8px">👥</div>
-        <div style="font-size:.85rem;font-weight:700;color:var(--dark)">الطلاب</div>
-      </div>
+    <!-- Quick actions -->
+    <div class="quick-row">
+      <button class="quick-chip" onclick="goTo('requests')">📋 طلبات الاشتراك</button>
+      <button class="quick-chip" onclick="goTo('students')">👥 الطلاب</button>
+      <button class="quick-chip" onclick="goTo('teachers')">👨‍🏫 المعلمون</button>
+      <button class="quick-chip" onclick="goTo('sessions')">🗓️ حصص اليوم</button>
+      <button class="quick-chip" onclick="goTo('courses')">📚 كورسات المعلمين</button>
+      <button class="quick-chip" onclick="goTo('site-content')">🌐 محتوى الموقع</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <div class="ov-split">
 
       <!-- Pending Subscription Requests -->
       <div class="section-card">
@@ -640,10 +654,10 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
     </div>
     <div class="section-card">
       <div class="filter-bar">
-        <button class="filter-btn active" id="tf-pending"  onclick="setTeacherFilter('pending')">⏳ بانتظار الموافقة</button>
-        <button class="filter-btn"        id="tf-approved" onclick="setTeacherFilter('approved')">✅ معتمدون</button>
-        <button class="filter-btn"        id="tf-rejected" onclick="setTeacherFilter('rejected')">❌ مرفوضون</button>
-        <button class="filter-btn"        id="tf-all"      onclick="setTeacherFilter('all')">📋 الكل</button>
+        <button class="filter-btn active" id="tf-pending"  onclick="setTeacherFilter('pending',true)">⏳ بانتظار الموافقة</button>
+        <button class="filter-btn"        id="tf-approved" onclick="setTeacherFilter('approved',true)">✅ معتمدون</button>
+        <button class="filter-btn"        id="tf-rejected" onclick="setTeacherFilter('rejected',true)">❌ مرفوضون</button>
+        <button class="filter-btn"        id="tf-all"      onclick="setTeacherFilter('all',true)">📋 الكل</button>
         <input class="search-input" id="teacher-search" type="text" placeholder="🔍 بحث بالاسم أو رقم المعلم أو الهاتف..." oninput="renderTeachersTable()">
       </div>
       <div id="teachers-body"></div>
@@ -1488,7 +1502,7 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
           <div class="fg"><label>الاسم الكامل</label><input type="text" id="p-name" placeholder="اسمك الكامل"></div>
           <div class="fg"><label>رقم الهاتف</label><input type="tel" id="p-phone" placeholder="05xxxxxxxx"></div>
         </div>
-        <div class="fg-row">
+        <div class="fg-row" style="display:none"><!-- حقول خاصة بالمعلمين، مش لازمة للإدارة -->
           <div class="fg"><label>التخصص</label><input type="text" id="p-spec" placeholder="رياضيات، فيزياء..."></div>
           <div class="fg"><label>سنوات الخبرة</label><input type="text" id="p-exp" placeholder="مثال: 5 سنوات"></div>
         </div>
@@ -1626,7 +1640,7 @@ button:disabled{opacity:.6;cursor:not-allowed!important}
     <p class="page-sub">نظرة عامة على جميع الاختبارات والنتائج</p>
     <div class="stats-grid" id="admin-exam-stats" style="grid-template-columns:repeat(4,1fr)"></div>
     <div class="section-card">
-      <div class="section-head"><h3>🏆 أفضل الطلاب (Leaderboard)</h3></div>
+      <div class="section-head"><h3>🏆 أفضل الطلاب</h3></div>
       <div class="section-body" id="admin-leaderboard"><div class="skel" style="height:60px;margin-bottom:10px"></div></div>
     </div>
     <div class="section-card">
@@ -2658,8 +2672,19 @@ function refreshStats() {
 
   // تاريخ اليوم في البانر
   const now = new Date();
-  document.getElementById('banner-date').textContent =
-    now.toLocaleDateString('ar-EG', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  const dateStr = now.toLocaleDateString('ar-EG', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  const pendingN = (S.requests||[]).filter(r=>r.status==='pending').length;
+  const tPendingN = (S.teachers||[]).filter(t=>getTeacherStatus(t)==='pending').length;
+  const todo = [];
+  if (pendingN)  todo.push(`${pendingN} طلب اشتراك معلق`);
+  if (tPendingN) todo.push(`${tPendingN} معلم بانتظار الموافقة`);
+  if (todaySess) todo.push(`${todaySess} حصة النهارده`);
+  document.getElementById('banner-date').textContent = dateStr + (todo.length ? ' · ' + todo.join(' · ') : ' · كل حاجة تمام، مفيش حاجة مستنياك');
+  const hr = now.getHours();
+  const greet = hr < 12 ? 'صباح الخير' : 'مساء الخير';
+  const first = String(S.profile?.full_name||'').trim().split(/\s+/)[0];
+  const bt = document.getElementById('banner-title');
+  if (bt) bt.textContent = `${greet}${first ? '، ' + first : ''} 👋`;
 
   // تحديث بطاقة المعلمين المعلقين
   renderOvTeachers();
@@ -2682,7 +2707,7 @@ function renderOvList() {
     <td><div class="u-info"><div class="u-av">${escHtml(ini(r.student_name||r.profiles?.full_name))}</div><div class="u-name">${escHtml(r.student_name||r.profiles?.full_name||'—')}</div></div></td>
     <td style="font-size:.8rem">${escHtml(r.student_phone||r.profiles?.phone||'—')}</td>
     <td><span class="badge b-blue">${escHtml(r.subject||'—')}</span><br><span style="font-size:.72rem;color:var(--gray)">${_h(r.grade||'')}</span></td>
-    <td style="font-size:.76rem;color:var(--gray)">${fds(r.created_at)}</td>
+    <td style="font-size:.76rem;color:var(--gray);white-space:nowrap">${fds(r.created_at)}</td>
     <td><div class="acts"><button class="btn-ok" onclick="openConfirm('${r.id}','approve')">✅ قبول</button><button class="btn-no" onclick="openConfirm('${r.id}','reject')">❌ رفض</button></div></td>
   </tr>`).join('')}</tbody></table></div>`;
 }
@@ -2750,15 +2775,12 @@ function renderReqTable() {
   if(!rows.length){ el.innerHTML=`<div class="empty-box"><div class="ei">📭</div><div class="et">لا توجد طلبات</div><div class="ed">${q?'لا توجد نتائج':'لا توجد طلبات في هذه الحالة'}</div></div>`; return; }
 
   const bmap={pending:`<span class="badge b-pending">⏳ معلق</span>`,approved:`<span class="badge b-approved">✅ مقبول</span>`,rejected:`<span class="badge b-rejected">❌ مرفوض</span>`};
-  el.innerHTML=`<div class="tbl-wrap"><table class="data-table"><thead><tr><th>#</th><th>الطالب</th><th>الهاتف</th><th>الصف</th><th>المادة</th><th>نوع الحصة</th><th>الأيام</th><th>الحصص المتبقية</th><th>انتهاء الاشتراك</th><th>الحالة</th><th>التاريخ</th><th>الإجراء</th></tr></thead><tbody>
+  el.innerHTML=`<div class="tbl-wrap"><table class="data-table"><thead><tr><th>#</th><th>الطالب</th><th>المادة / الصف</th><th>المواعيد</th><th>الحصص المتبقية</th><th>انتهاء الاشتراك</th><th>الحالة</th><th>التاريخ</th><th>الإجراء</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr id="req-row-${r.id}">
     <td style="color:var(--gray);font-size:.78rem">${i+1}</td>
-    <td><div class="u-info"><div class="u-av">${escHtml(ini(r.student_name||r.profiles?.full_name))}</div><div><div class="u-name">${escHtml(r.student_name||r.profiles?.full_name||'—')}</div></div></div></td>
-    <td style="font-size:.8rem">${escHtml(r.student_phone||r.profiles?.phone||'—')}</td>
-    <td style="font-size:.8rem">${_h(r.grade||'—')}</td>
-    <td><span class="badge b-blue">${escHtml(r.subject||'—')}</span></td>
-    <td style="font-size:.78rem;color:var(--gray)">${_h(r.session_type||'—')}</td>
-    <td style="font-size:.75rem;color:var(--gray);max-width:160px">${_h(r.days_info||'—')}</td>
+    <td><div class="u-info"><div class="u-av">${escHtml(ini(r.student_name||r.profiles?.full_name))}</div><div><div class="u-name">${escHtml(r.student_name||r.profiles?.full_name||'—')}</div><div class="u-sub" dir="ltr" style="text-align:right">${escHtml(r.student_phone||r.profiles?.phone||'—')}</div></div></div></td>
+    <td><span class="badge b-blue">${escHtml(r.subject||'—')}</span><div class="u-sub" style="margin-top:4px">${_h(r.grade||'—')}</div></td>
+    <td style="font-size:.78rem;max-width:200px"><div>${_h(r.days_info||'—')}</div><div class="u-sub">${_h(r.session_type||'')}</div></td>
     <td style="text-align:center">
       ${r.status==='approved'
         ? (r.sessions_remaining != null
@@ -2772,7 +2794,7 @@ function renderReqTable() {
         : '<span style="color:var(--gray);font-size:.75rem">—</span>'}
     </td>
     <td>${bmap[r.status]||''}</td>
-    <td style="font-size:.76rem;color:var(--gray)">${fdt(r.created_at)}</td>
+    <td style="font-size:.76rem;color:var(--gray);white-space:nowrap">${fdt(r.created_at)}</td>
     <td>${r.status==='pending'
       ?`<div class="acts"><button class="btn-ok" onclick="openConfirm('${r.id}','approve')">✅ قبول</button><button class="btn-no" onclick="openConfirm('${r.id}','reject')">❌ رفض</button></div>`
       :r.status==='approved'
@@ -2944,14 +2966,14 @@ function renderCoursesGrid() {
     <div class="subj-card" onclick="openSubjectDetail('${s.id}')">
       <div class="subj-status-ribbon">${statusBadge}</div>
       <div class="subj-card-head" style="margin-top:28px">
-        <div class="subj-emoji">${emoji}</div>
+        <div class="subj-emoji">${_h(emoji)}</div>
         <div>
           <div class="subj-name">${escHtml(s.name||s.subject_name||'—')}</div>
-          <div class="subj-teacher">👨‍🏫 ${teacher}</div>
+          <div class="subj-teacher">👨‍🏫 ${_h(teacher)}</div>
         </div>
       </div>
       <div class="subj-meta">
-        <span class="badge b-blue">🏫 ${grades}</span>
+        <span class="badge b-blue">🏫 ${_h(grades)}</span>
       </div>
       <div class="subj-acts" onclick="event.stopPropagation()">
         ${!approved ? `<button class="btn-ok" onclick="approveSubject('${s.id}')">✅ موافقة</button>` : ''}
@@ -2978,8 +3000,8 @@ function openSubjectDetail(id) {
       </div>
       <div style="background:var(--green-light);border-radius:10px;padding:14px">
         <div style="font-size:.72rem;color:var(--gray);margin-bottom:4px">المعلم</div>
-        <div style="font-weight:700">${teacher}</div>
-        <div style="font-size:.72rem;color:var(--gray)">${spec}</div>
+        <div style="font-weight:700">${_h(teacher)}</div>
+        <div style="font-size:.72rem;color:var(--gray)">${_h(spec)}</div>
       </div>
     </div>
     <div style="margin-bottom:14px">
@@ -3345,7 +3367,7 @@ function renderSessionStats() {
   document.getElementById('sess-stats-bar').innerHTML = `
     <div style="background:var(--purple-light);border:1px solid #DDD6FE;border-radius:12px;padding:16px;text-align:center">
       <div style="font-size:1.5rem;font-weight:900;color:var(--purple)" id="sess-total-ever">…</div>
-      <div style="font-size:.76rem;color:var(--gray);margin-top:3px">📊 إجمالي الحصص (كل الأوقات)</div>
+      <div style="font-size:.76rem;color:var(--gray);margin-top:3px">📊 إجمالي الحصص</div>
     </div>
     <div style="background:var(--blue-light);border:1px solid #BFDBFE;border-radius:12px;padding:16px;text-align:center">
       <div style="font-size:1.5rem;font-weight:900;color:var(--blue)">${todaySessions.length}</div>
@@ -3623,7 +3645,7 @@ function renderCatalogTable() {
       <td style="font-size:.82rem">${_h(c.instructor)}</td>
       <td style="font-size:.82rem">
         <div>${_h(c.level)}</div>
-        <div style="color:var(--gray);font-size:.74rem">${c.duration} · ${c.sessions}</div>
+        <div style="color:var(--gray);font-size:.74rem">${_h([c.duration,c.sessions].filter(Boolean).join(' · '))}</div>
       </td>
       <td style="font-weight:800;color:${c.price==='قريباً'?'var(--gray)':'var(--dark)'};font-size:.88rem">${c.price}</td>
       <td style="font-size:.82rem">${statusDot}</td>
@@ -4345,7 +4367,7 @@ function renderStudentsTable(students, rm, approvedReqMap, realEnrollMap) {
     if (na.length !== nb.length) return nb.length - na.length;
     return nb.localeCompare(na);
   });
-  el.innerHTML = `<div class="tbl-wrap"><table class="data-table"><thead><tr><th>الترتيب</th><th>رقم الطالب</th><th>🔑 الرقم الاحتياطي</th><th>📧 البريد الإلكتروني</th><th>الطالب</th><th>الهاتف</th><th>طلبات الاشتراك</th><th>تاريخ التسجيل</th><th>الإجراء</th></tr></thead><tbody>
+  el.innerHTML = `<div class="tbl-wrap"><table class="data-table"><thead><tr><th>رقم الطالب</th><th>الطالب</th><th>الهاتف</th><th>🔑 الرقم الاحتياطي</th><th>طلبات الاشتراك</th><th>تاريخ التسجيل</th><th>الإجراء</th></tr></thead><tbody>
   ${sorted.map((s,i) => {
     const approvedReqs = (approvedReqMap||{})[s.id] || [];
     const firstReq = approvedReqs.find(r => !r.assigned_teacher_id) || approvedReqs[0];
@@ -4353,41 +4375,37 @@ function renderStudentsTable(students, rm, approvedReqMap, realEnrollMap) {
     const rowOrder = sorted.length - i;
     return `
     <tr>
-      <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer;text-align:center">
-        <span style="display:inline-block;background:var(--purple-light);color:var(--purple);font-weight:900;font-size:.82rem;padding:3px 10px;border-radius:8px;border:1px solid #DDD6FE">${rowOrder}</span>
-      </td>
       <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer">
         <span style="display:inline-block;background:var(--blue-light);color:var(--blue);font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:20px;letter-spacing:.5px">${_h(s.student_number||'—')}</span>
       </td>
-      <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer">
-        <span style="display:inline-block;background:var(--gold-light);color:#92400E;font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:20px;letter-spacing:.5px;border:1px solid #FCD34D;font-family:monospace">${_h(s.backup_password||'—')}</span>
-      </td>
-      <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer;font-size:.78rem;color:var(--gray);word-break:break-all" title="${escHtml(s.email||'')}">${escHtml(s.email||'—')}</td>
       <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer">
         <div class="u-info">
           <div class="u-av">${s.avatar_url ? `<img src="${_h(s.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : ini(s.full_name)}</div>
           <div>
             <div class="u-name">${escHtml(s.full_name||'—')}</div>
-            <div class="u-sub">📧 ${s.id.slice(0,8)}…</div>
+            <div class="u-sub" title="${escHtml(s.email||'')}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(s.email||'—')}</div>
           </div>
         </div>
       </td>
-      <td style="font-size:.84rem;cursor:pointer" onclick="openStudentDetail('${s.id}')">${escHtml(s.phone||'—')}</td>
+      <td style="font-size:.84rem;cursor:pointer;white-space:nowrap" dir="ltr" onclick="openStudentDetail('${s.id}')">${escHtml(s.phone||'—')}</td>
+      <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer">
+        <span style="display:inline-block;background:var(--gold-light);color:#92400E;font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:20px;letter-spacing:.5px;border:1px solid #FCD34D;font-family:monospace">${_h(s.backup_password||'—')}</span>
+      </td>
       <td onclick="openStudentDetail('${s.id}')" style="cursor:pointer">
         ${(realEnrollMap||{})[s.id] > 0
           ? `<span class="badge b-blue">📤 ${((rm||{})[s.id]||[]).length || 1} طلب</span>`
           : ''
         }
       </td>
-      <td style="font-size:.76rem;color:var(--gray);cursor:pointer" onclick="openStudentDetail('${s.id}')">${fds(s.created_at)}</td>
+      <td style="font-size:.76rem;color:var(--gray);cursor:pointer;white-space:nowrap" onclick="openStudentDetail('${s.id}')">${fds(s.created_at)}</td>
       <td>
         <div class="acts">
           ${firstReq
             ? `<button class="btn-assign" onclick="event.stopPropagation();openAssignTeacher('${firstReq.id}','${s.id}','${_ja(firstReq.subject||'')}')">👨‍🏫 ${firstReq.assigned_teacher_id ? 'تغيير معلم' : 'تعيين معلم'}</button>`
             : `<span class="badge b-gray" style="font-size:.7rem">لا طلبات مقبولة</span>`
           }
-          <button class="btn-rm" onclick="event.stopPropagation();openDeleteStudent('${s.id}','${_ja(s.full_name||'')}')">🗑️ حذف</button>
-          <button style="padding:6px 12px;border:none;border-radius:7px;font-family:'Cairo',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer;background:#ECFDF5;color:#0E9F6E;border:1px solid #A7F3D0;display:flex;align-items:center;gap:4px;white-space:nowrap" onclick="event.stopPropagation();downloadStudentCard('${s.id}')">📥 بطاقة الحساب</button>
+          <button class="btn-rm" title="حذف الطالب" onclick="event.stopPropagation();openDeleteStudent('${s.id}','${_ja(s.full_name||'')}')">🗑️</button>
+          <button style="padding:6px 12px;border:none;border-radius:7px;font-family:'Cairo',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer;background:#ECFDF5;color:#0E9F6E;border:1px solid #A7F3D0;display:flex;align-items:center;gap:4px;white-space:nowrap" onclick="event.stopPropagation();downloadStudentCard('${s.id}')" title="تحميل بطاقة الحساب">🪪 البطاقة</button>
         </div>
       </td>
     </tr>`;
@@ -5319,19 +5337,22 @@ async function loadTeachers() {
     }
 
     // Show pending count in badge
-    const pendingCount = S.teachers.filter(t => t.teacher_approved === null || t.teacher_approved === false).length;
+    const pendingCount = S.teachers.filter(t => getTeacherStatus(t) === 'pending').length;
     const badge = document.getElementById('teacher-badge');
     if(pendingCount > 0) { badge.textContent = pendingCount; badge.style.display = 'inline-flex'; }
     else badge.style.display = 'none';
 
+    // لو مفيش طلبات معلقة، افتح على "الكل" بدل قائمة فاضية
+    if (S.teacherFilter === 'pending' && !pendingCount && !S._tfTouched) { setTeacherFilter('all',true); return; }
     renderTeachersTable();
   } catch(e) {
     el.innerHTML = `<div class="empty-box"><div class="ei">⚠️</div><div class="et">خطأ: ${escHtml(e.message)}</div></div>`;
   }
 }
 
-function setTeacherFilter(f) {
+function setTeacherFilter(f, user) {
   S.teacherFilter = f;
+  if (user) S._tfTouched = true;
   document.querySelectorAll('[id^="tf-"]').forEach(b => b.classList.remove('active'));
   document.getElementById('tf-'+f).classList.add('active');
   renderTeachersTable();
@@ -5451,7 +5472,7 @@ function renderTeachersTable() {
           const vMap = { full:'🌐 ظهور كامل', count_only:'🔢 عدد الصفوف', hidden:'🙈 مخفي' };
           const cMap = { full:'var(--green)', count_only:'var(--blue)', hidden:'var(--red)' };
           const bgMap= { full:'var(--green-light)', count_only:'var(--blue-light)', hidden:'var(--red-light)' };
-          return `<span style="font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:50px;background:${bgMap[v]};color:${cMap[v]};border:1px solid ${cMap[v]}33">${vMap[v]}</span>`;
+          return `<span style="font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:50px;background:${bgMap[v]};color:${cMap[v]};border:1px solid ${cMap[v]}33">${vMap[v]||vMap.full}</span>`;
         })()}
         <div class="t-acts" id="tacts-${t.id}" onclick="event.stopPropagation()">${actionBtns(t)}</div>
       </div>
@@ -5540,7 +5561,7 @@ async function openTeacherDetail(teacherId) {
           <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--gray-light);border-radius:8px;margin-bottom:6px">
             <span>📚</span>
             <span style="font-size:.85rem;font-weight:600;flex:1">${escHtml(s.name||'—')}</span>
-            <span style="font-size:.72rem;color:var(--gray)">${(s.teacher_grades||[]).map(g=>g.name).join(' · ')}</span>
+            <span style="font-size:.72rem;color:var(--gray)">${_h((s.teacher_grades||[]).map(g=>g.name).join(' · '))}</span>
             ${s.is_approved ? '<span class="badge b-approved" style="font-size:.65rem">✅</span>' : '<span class="badge b-pending" style="font-size:.65rem">⏳</span>'}
           </div>`).join('')
         : '<div style="color:var(--gray);font-size:.83rem">لم يضف مواد بعد</div>'
