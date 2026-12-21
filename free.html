@@ -294,6 +294,7 @@ body { font-family:'Cairo',sans-serif; background:#F1F5F9; color:var(--dark); di
 }
 </style>
 <script src="/ui-icons.js" defer></script>
+<script src="/site-nav.js" defer></script>
 </head>
 <body>
 
@@ -304,21 +305,8 @@ body { font-family:'Cairo',sans-serif; background:#F1F5F9; color:var(--dark); di
 </div>
 
 <!-- TOP BAR -->
-<nav class="top-bar">
-  <a class="logo" href="index.html">
-    <div class="logo-icon">
-      <img src="/icon-192x192.png" alt="أكاديمية سليم" onerror="this.parentElement.innerHTML='🎓'">
-    </div>
-    <span class="logo-text">أكاديمية سليم</span>
-  </a>
-  <div id="nav-right">
-    <!-- يتغير حسب حالة تسجيل الدخول -->
-    <div class="nav-links">
-      <a href="index.html" class="nav-link">الرئيسية</a>
-      <a href="login.html" class="btn-login">تسجيل الدخول</a>
-    </div>
-  </div>
-</nav>
+<nav id="main-nav" data-sticky></nav>
+<div class="nav-drawer" id="nav-drawer"></div>
 
 <!-- HERO -->
 <section class="hero">
@@ -530,16 +518,17 @@ async function boot() {
 
 function updateNavForUser() {
   const navRight = document.getElementById('nav-right');
+  if (!navRight) return; // القائمة الموحّدة (site-nav.js) بتعرض "حسابي" تلقائياً
   const p = ST.profile;
   const name = p?.full_name || 'طالب';
   const av = p?.avatar_url
-    ? `<img src="${p.avatar_url}" alt="">`
-    : ini(name);
+    ? `<img src="${_u(p.avatar_url)}" alt="">`
+    : _h(ini(name));
   const dashUrl = p?.role === 'teacher' ? 'teacher.html' : p?.role === 'admin' ? 'admin.html' : 'dashboard.html';
   navRight.innerHTML = `
     <div class="user-menu">
       <div class="user-av-sm">${av}</div>
-      <span class="user-name-sm">${name.split(' ')[0]}</span>
+      <span class="user-name-sm">${_h(name.split(' ')[0])}</span>
       <a href="${dashUrl}" class="btn-dashboard">لوحتي</a>
     </div>
   `;

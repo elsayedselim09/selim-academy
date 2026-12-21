@@ -190,16 +190,12 @@ label.chip:has(input:checked) { border-color:var(--blue); background:var(--blue-
 footer { text-align:center; padding:24px 5% 40px; color:var(--gray); font-size:.8rem; }
 </style>
 <script src="/ui-icons.js" defer></script>
+<script src="/site-nav.js" defer></script>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="topbar-logo">
-    <img src="/icon-192x192.png" alt="أكاديمية سليم">
-    أكاديمية سليم
-  </div>
-  <a href="index.html" class="topbar-back">العودة للرئيسية ←</a>
-</div>
+<nav id="main-nav" data-sticky></nav>
+<div class="nav-drawer" id="nav-drawer"></div>
 
 <div class="hero">
   <div class="hero-badge">🌟 نرحب بالمعلمين المتميزين</div>

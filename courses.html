@@ -78,6 +78,12 @@ nav{position:fixed;top:0;left:0;width:100%;z-index:999;background:rgba(255,255,2
 /* FILTER BAR */
 .filter-bar{background:#fff;border-bottom:1px solid var(--gray-mid);padding:0 5%;position:sticky;top:64px;z-index:90;box-shadow:0 2px 12px rgba(0,0,0,.04)}
 .filter-inner{display:flex;align-items:center;gap:10px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.filter-bar{display:flex;align-items:center;gap:16px}
+.filter-bar .filter-inner{flex:1;min-width:0}
+.fb-search{position:relative;width:260px;flex-shrink:0}
+.fb-search .search-icon{position:absolute;left:auto;right:14px;top:50%;transform:translateY(-50%);color:var(--gray);pointer-events:none;display:flex}
+.fb-search .nav-search{padding:9px 40px 9px 16px}
+@media(max-width:700px){.filter-bar{flex-wrap:wrap;gap:0;padding-top:12px}.fb-search{width:100%}.filter-bar .filter-inner{flex-basis:100%}}
 .filter-inner::-webkit-scrollbar{display:none}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:50px;border:1.5px solid var(--gray-mid);background:#fff;color:var(--gray);font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0}
 .pill:hover{border-color:var(--blue);color:var(--blue)}
@@ -166,22 +172,12 @@ footer a{color:var(--sb-gold);text-decoration:none}
 }
 </style>
 <script src="/ui-icons.js" defer></script>
+<script src="/site-nav.js" defer></script>
 </head>
 <body>
 
-<nav>
-  <div class="nav-inner">
-    <a href="index.html" class="nav-logo">
-      <img src="/icon-192x192.png" alt="أكاديمية سليم">
-      أكاديمية سليم
-    </a>
-    <div class="nav-search-wrap">
-      <span class="search-icon">🔍</span>
-      <input type="text" class="nav-search" id="searchInput" placeholder="ابحث عن كورس..." oninput="onSearch(this.value)">
-    </div>
-    <a href="index.html" class="nav-back">← الرئيسية</a>
-  </div>
-</nav>
+<nav id="main-nav"></nav>
+<div class="nav-drawer" id="nav-drawer"></div>
 
 <div class="hero">
   <div class="hero-grid"></div>
@@ -198,6 +194,10 @@ footer a{color:var(--sb-gold);text-decoration:none}
 </div>
 
 <div class="filter-bar">
+  <div class="fb-search">
+    <span class="search-icon">🔍</span>
+    <input type="search" class="nav-search" id="searchInput" placeholder="ابحث عن كورس..." oninput="onSearch(this.value)" aria-label="ابحث عن كورس">
+  </div>
   <div class="filter-inner" id="filterBar">
     <button class="pill active" onclick="setFilter('all',this)">🗂️ الكل</button>
   </div>

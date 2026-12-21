@@ -337,59 +337,13 @@ footer { background:var(--dark); color:#fff; padding:56px 5% 24px; margin-top:20
 @media (max-width:640px) { .lib-grid { grid-template-columns:repeat(2,1fr); gap:12px; } .lib-card { padding:18px 10px 14px; } .lib-ico { width:56px; height:56px; font-size:1.7rem; } .lib-name { font-size:.95rem; } .files-hero h1 { font-size:1.6rem; } }
 </style>
 <script src="/ui-icons.js" defer></script>
+<script src="/site-nav.js" defer></script>
 </head>
 <body>
 
 <!-- ═══ Nav ═══ -->
-<nav id="main-nav">
-  <div class="nav-inner">
-    <div class="nav-logo-group">
-      <a href="index.html#hero" class="nav-logo">
-        <div class="nav-logo-icon"><img src="/icon-192x192.png" alt="سليم أكاديمية"></div>
-        أكاديمية سليم
-      </a>
-      <div class="nav-priority-btns">
-        <a href="login.html" class="btn-register" id="nav-btn-register">تسجيل</a>
-        <a href="dashboard.html" class="btn-register" id="nav-btn-account" style="display:none;background:#1A56DB;">🎓 حسابي</a>
-      </div>
-    </div>
-    <ul class="nav-links">
-      <li><a href="index.html#hero">🏠 الرئيسية</a></li>
-      <li><a href="vision.html">✨ رؤيتنا</a></li>
-      <li><a href="index.html#teachers">👨‍🏫 فريق التدريس</a></li>
-      <li><a href="courses.html" style="color:var(--blue);font-weight:900;">📚 كورساتي</a></li>
-      <li><a href="files.html" style="color:var(--green);font-weight:900;">📂 ملفاتي</a></li>
-      <li><a href="index.html#pricing">💰 الأسعار</a></li>
-      <li><a href="index.html#testimonials">⭐ الآراء</a></li>
-      <li><a href="announcements.html" style="color:var(--gold);font-weight:900;">📢 الإعلانات</a></li>
-      <li><a href="free.html" style="color:var(--green);font-weight:900;">🎁 مجاني</a></li>
-      <li><a href="bylaws.html" style="color:var(--blue);font-weight:900;">📋 اللوائح</a></li>
-    </ul>
-    <div class="nav-btns" id="nav-auth-btns">
-      <a href="free.html" class="nav-free-btn">🎁 مجاني</a>
-    </div>
-    <button class="nav-hamburger" id="nav-hamburger" onclick="toggleNavDrawer()" aria-label="القائمة">☰</button>
-  </div>
-</nav>
-
-<!-- Drawer -->
-<div class="nav-drawer" id="nav-drawer">
-  <ul>
-    <li><a href="index.html#hero" onclick="closeNavDrawer()">🏠 الرئيسية</a></li>
-    <li><a href="vision.html" onclick="closeNavDrawer()">✨ رؤيتنا</a></li>
-    <li><a href="index.html#teachers" onclick="closeNavDrawer()">👨‍🏫 المدرسين</a></li>
-    <li><a href="courses.html" style="color:var(--blue);font-weight:900;" onclick="closeNavDrawer()">📚 كورساتي</a></li>
-    <li><a href="files.html" style="color:var(--green);font-weight:900;" onclick="closeNavDrawer()">📂 ملفاتي</a></li>
-    <li><a href="index.html#pricing" onclick="closeNavDrawer()">💰 الأسعار</a></li>
-    <li><a href="index.html#testimonials" onclick="closeNavDrawer()">⭐ الآراء</a></li>
-    <li><a href="announcements.html" style="color:var(--gold);font-weight:900;" onclick="closeNavDrawer()">📢 الإعلانات</a></li>
-    <li><a href="free.html" style="color:var(--green);font-weight:900;">🎁 محتوى مجاني</a></li>
-    <li><a href="bylaws.html" style="color:var(--blue);font-weight:900;" onclick="closeNavDrawer()">📋 اللوائح</a></li>
-  </ul>
-  <div class="nav-drawer-btns">
-    <a href="login.html" style="background:var(--green);color:#fff;">تسجيل</a>
-  </div>
-</div>
+<nav id="main-nav" data-sticky></nav>
+<div class="nav-drawer" id="nav-drawer"></div>
 
 <!-- ═══ Hero ═══ -->
 <section class="files-hero">

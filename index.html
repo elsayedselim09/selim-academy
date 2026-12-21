@@ -3725,7 +3725,7 @@ function switchSession(s) {
       var desktopUl = document.querySelector('#main-nav .nav-links');
       if (desktopUl) {
         desktopUl.innerHTML = visibleItems.map(function(n) {
-          return '<li><a href="' + n.href + '"' + navLinkStyle(n.color) + '>' + (n.icon ? n.icon + ' ' : '') + n.label + '</a></li>';
+          return '<li><a href="' + _u(n.href) + '"' + navLinkStyle(n.color) + '>' + (n.icon ? _h(n.icon) + ' ' : '') + _h(n.label) + '</a></li>';
         }).join('');
         if (window.fitNav) window.fitNav();
       }
@@ -3733,7 +3733,7 @@ function switchSession(s) {
       var drawerUl = document.querySelector('#nav-drawer > ul');
       if (drawerUl) {
         drawerUl.innerHTML = visibleItems.map(function(n) {
-          return '<li><a href="' + n.href + '"' + navLinkStyle(n.color) + ' onclick="closeNavDrawer()">' + (n.icon ? n.icon + ' ' : '') + n.label + '</a></li>';
+          return '<li><a href="' + _u(n.href) + '"' + navLinkStyle(n.color) + ' onclick="closeNavDrawer()">' + (n.icon ? _h(n.icon) + ' ' : '') + _h(n.label) + '</a></li>';
         }).join('');
       }
     } catch(e) { console.warn('nav items load error:', e); }
